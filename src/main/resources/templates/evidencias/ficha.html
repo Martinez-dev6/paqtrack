@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${evidencia.codigo})}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4" style="max-width: 760px;">
+    <h1 class="h3 mb-3" th:text="${evidencia.codigo}">EV</h1>
+
+    <!-- HU-08: ficha de solo lectura (BR-FT-24) -->
+    <table class="table">
+        <tbody>
+        <tr><th style="width: 35%;">Código</th><td th:text="${evidencia.codigo}"></td></tr>
+        <tr><th>Caso</th>
+            <td><a th:href="@{/casos/{codigo}(codigo=${evidencia.casoCodigo})}" th:text="${evidencia.casoCodigo}"></a></td></tr>
+        <tr><th>Tipo</th><td th:text="${evidencia.tipo.etiqueta}"></td></tr>
+        <tr><th>Descripción</th><td style="white-space: pre-line;" th:text="${evidencia.descripcion}"></td></tr>
+        <tr><th>Fecha y hora de recolección</th><td th:text="${@fechas.formatear(evidencia.fechaRecoleccion)}"></td></tr>
+        <tr><th>Registrada por</th>
+            <td th:text="${evidencia.registradoPorNombre} + ' (' + ${@fechas.formatear(evidencia.registradoEn)} + ')'"></td></tr>
+        <tr><th>Estado</th><td th:text="${evidencia.estado}"></td></tr>
+        <tr><th>Ubicación actual</th><td th:text="${evidencia.ubicacion}"></td></tr>
+        <!-- REQ-FT-026: solo evidencia digital -->
+        <tr th:if="${evidencia.tipo.name() == 'DIGITAL'}">
+            <th>Hash SHA-256</th>
+            <td th:text="${evidencia.hashSha256 != null} ? ${evidencia.hashSha256} : 'Pendiente'"></td>
+        </tr>
+        </tbody>
+    </table>
+    <a th:href="@{/casos/{codigo}(codigo=${evidencia.casoCodigo})}" class="btn btn-secondary">Volver al caso</a>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

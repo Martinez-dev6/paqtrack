@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Casos')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Casos</h1>
+        <a th:href="@{/casos/nuevo}" class="btn btn-primary"
+           sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','FISCAL')">Registrar caso</a>
+    </div>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <!-- HU-06: buscar por codigo o filtrar por estado -->
+    <form th:action="@{/casos}" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="codigo" th:value="${codigo}" class="form-control"
+                   placeholder="Código, por ejemplo CASO-2026-0001">
+        </div>
+        <div class="col-md-4">
+            <select name="estado" class="form-select">
+                <option value="">Todos los estados</option>
+                <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"
+                        th:selected="${e == estado}">ESTADO</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-fill">Buscar</button>
+            <a th:href="@{/casos}" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <div th:if="${#lists.isEmpty(casos)}" class="alert alert-light border">No se encontraron casos</div>
+
+    <div th:unless="${#lists.isEmpty(casos)}" class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr><th>Código</th><th>Título</th><th>Estado</th><th>Creado por</th><th>Fecha</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${casos}">
+                <td><a th:href="@{/casos/{codigo}(codigo=${c.codigo})}" th:text="${c.codigo}">CASO</a></td>
+                <td th:text="${c.titulo}">Título</td>
+                <td><span class="badge text-bg-primary" th:text="${c.estado}">ABIERTO</span></td>
+                <td th:text="${c.creadoPorNombre}">Nombre</td>
+                <td th:text="${@fechas.formatear(c.creadoEn)}">fecha</td>
+                <td class="text-end">
+                    <a th:if="${c.estado.name() != 'CERRADO'}"
+                       th:href="@{/casos/{codigo}/evidencias/nueva(codigo=${c.codigo})}"
+                       class="btn btn-sm btn-outline-success"
+                       sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','TECNICO_RECEPCION')">Registrar evidencia</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

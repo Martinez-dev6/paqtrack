@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head(${caso.codigo})}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h1 class="h3 mb-1" th:text="${caso.codigo}">CASO</h1>
+            <span class="badge text-bg-primary" th:text="${caso.estado}">ABIERTO</span>
+        </div>
+        <a th:if="${caso.estado.name() != 'CERRADO'}"
+           th:href="@{/casos/{codigo}/evidencias/nueva(codigo=${caso.codigo})}"
+           class="btn btn-success"
+           sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','TECNICO_RECEPCION')">Registrar evidencia</a>
+    </div>
+
+    <div class="card card-body mb-4">
+        <h2 class="h5" th:text="${caso.titulo}">Título</h2>
+        <p class="mb-2" style="white-space: pre-line;" th:text="${caso.descripcion}">Descripción</p>
+        <p class="small text-muted mb-0"
+           th:text="'Creado por ' + ${caso.creadoPorNombre} + ' el ' + ${@fechas.formatear(caso.creadoEn)}">Creado</p>
+    </div>
+
+    <!-- HU-08 -->
+    <h2 class="h5">Evidencias</h2>
+    <div th:if="${#lists.isEmpty(evidencias)}" class="alert alert-light border">
+        Este caso no tiene evidencias registradas
+    </div>
+    <div th:unless="${#lists.isEmpty(evidencias)}" class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr><th>Código</th><th>Tipo</th><th>Estado</th><th>Ubicación actual</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${evidencias}">
+                <td><a th:href="@{/evidencias/{codigo}(codigo=${e.codigo})}" th:text="${e.codigo}">EV</a></td>
+                <td th:text="${e.tipo.etiqueta}">Tipo</td>
+                <td th:text="${e.estado}">REGISTRADA</td>
+                <td th:text="${e.ubicacion}">Recepción</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <a th:href="@{/casos}" class="btn btn-secondary">Volver a casos</a>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

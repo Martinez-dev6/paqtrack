@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Inicio')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4">
+    <h1 class="h3" th:text="'Hola, ' + ${usuarioActual.nombre}">Hola</h1>
+    <p class="text-muted" th:text="'Rol: ' + ${usuarioActual.rol.etiqueta}">Rol</p>
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-4" sec:authorize="hasRole('ADMINISTRADOR')">
+            <a th:href="@{/usuarios}" class="card card-body text-decoration-none h-100">
+                <h2 class="h5">Usuarios</h2>
+                <p class="mb-0 text-muted">Crear cuentas, asignar roles y desactivarlas.</p>
+            </a>
+        </div>
+        <div class="col-md-4"
+             sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','FISCAL','TECNICO_RECEPCION','CUSTODIO','SUPERVISOR_LABORATORIO','PERITO','ANALISTA_DIGITAL','AUDITOR')">
+            <a th:href="@{/casos}" class="card card-body text-decoration-none h-100">
+                <h2 class="h5">Casos</h2>
+                <p class="mb-0 text-muted">Buscar casos y ver sus evidencias.</p>
+            </a>
+        </div>
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','FISCAL')">
+            <a th:href="@{/casos/nuevo}" class="card card-body text-decoration-none h-100">
+                <h2 class="h5">Registrar caso</h2>
+                <p class="mb-0 text-muted">Abrir un caso nuevo con título y descripción.</p>
+            </a>
+        </div>
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','TECNICO_RECEPCION')">
+            <a th:href="@{/casos(estado='ABIERTO')}" class="card card-body text-decoration-none h-100">
+                <h2 class="h5">Registrar evidencia</h2>
+                <p class="mb-0 text-muted">Elige un caso abierto y registra su evidencia.</p>
+            </a>
+        </div>
+        <div class="col-12" sec:authorize="hasRole('CONSULTOR')">
+            <div class="alert alert-info mb-0">
+                Tu rol es de solo lectura. El resumen de casos, evidencias y solicitudes llega en el Sprint 3 (HU-20).
+            </div>
+        </div>
+    </div>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Registrar evidencia')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4" style="max-width: 720px;">
+    <h1 class="h3 mb-1">Registrar evidencia</h1>
+    <p class="text-muted" th:text="'Caso ' + ${caso.codigo} + ' · ' + ${caso.titulo}">Caso</p>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <form th:if="${caso.estado.name() != 'CERRADO'}"
+          th:action="@{/casos/{codigo}/evidencias/nueva(codigo=${caso.codigo})}" th:object="${form}"
+          method="post" class="card card-body shadow-sm" novalidate>
+        <div class="mb-3">
+            <label for="tipo" class="form-label">Tipo</label>
+            <select th:field="*{tipo}" class="form-select" th:errorclass="is-invalid">
+                <option value="">Selecciona el tipo</option>
+                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{tipo}">Error</div>
+        </div>
+        <div class="mb-3">
+            <label for="descripcion" class="form-label">Descripción</label>
+            <textarea th:field="*{descripcion}" rows="4" class="form-control" th:errorclass="is-invalid"
+                      maxlength="1000"></textarea>
+            <div class="invalid-feedback" th:errors="*{descripcion}">Error</div>
+        </div>
+        <div class="mb-3">
+            <label for="fechaRecoleccion" class="form-label">Fecha y hora de recolección</label>
+            <input type="datetime-local" th:field="*{fechaRecoleccion}" class="form-control"
+                   th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{fechaRecoleccion}">Error</div>
+        </div>
+        <p class="small text-muted">El sistema asigna el código; la evidencia queda REGISTRADA en Recepción.</p>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Registrar evidencia</button>
+            <a th:href="@{/casos/{codigo}(codigo=${caso.codigo})}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Usuarios')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Usuarios</h1>
+        <a th:href="@{/usuarios/nuevo}" class="btn btn-primary">Crear usuario</a>
+    </div>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div th:if="${enlacePruebas}" class="alert alert-warning small">
+        Solo en el entorno de pruebas, el enlace enviado es:
+        <a th:href="${enlacePruebas}" th:text="${enlacePruebas}">enlace</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.nombre}">Nombre</td>
+                <td th:text="${u.correo}">correo</td>
+                <td th:text="${u.rol.etiqueta}">Rol</td>
+                <td>
+                    <span th:if="${u.activo}" class="badge text-bg-success">ACTIVA</span>
+                    <span th:unless="${u.activo}" class="badge text-bg-secondary">INACTIVA</span>
+                </td>
+                <td class="text-end">
+                    <form th:if="${u.activo}" th:action="@{/usuarios/{id}/desactivar(id=${u.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Desactivar</button>
+                    </form>
+                    <form th:unless="${u.activo}" th:action="@{/usuarios/{id}/activar(id=${u.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-success btn-sm">Activar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Crear usuario')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4" style="max-width: 640px;">
+    <h1 class="h3 mb-3">Crear usuario</h1>
+    <form th:action="@{/usuarios/nuevo}" th:object="${form}" method="post" class="card card-body shadow-sm" novalidate>
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre completo</label>
+            <input type="text" th:field="*{nombre}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nombre}">Error</div>
+        </div>
+        <div class="mb-3">
+            <label for="correo" class="form-label">Correo</label>
+            <input type="email" th:field="*{correo}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{correo}">Error</div>
+        </div>
+        <div class="mb-3">
+            <label for="rol" class="form-label">Rol</label>
+            <select th:field="*{rol}" class="form-select" th:errorclass="is-invalid">
+                <option value="">Selecciona un rol</option>
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.etiqueta}">Rol</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{rol}">Error</div>
+        </div>
+        <p class="small text-muted">El usuario recibirá un enlace para definir su contraseña.</p>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Crear usuario</button>
+            <a th:href="@{/usuarios}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

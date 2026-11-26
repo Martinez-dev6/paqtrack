@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Nueva contraseña')}"></head>
+<body class="bg-light">
+<div th:replace="~{fragmentos :: franja}"></div>
+<main class="container py-5" style="max-width: 460px;">
+    <h1 class="h4 mb-3">Crear contraseña nueva</h1>
+
+    <div th:if="${invalido}">
+        <div class="alert alert-danger">El enlace no es válido o ya venció. Solicita uno nuevo.</div>
+        <a th:href="@{/recuperar}" class="btn btn-primary">Solicitar un enlace nuevo</a>
+    </div>
+
+    <div th:unless="${invalido}">
+        <div th:if="${errores}" class="alert alert-danger">
+            <ul class="mb-0">
+                <li th:each="e : ${errores}" th:text="${e}">Error</li>
+            </ul>
+        </div>
+        <form th:action="@{/restablecer}" method="post" class="card card-body shadow-sm">
+            <input type="hidden" name="token" th:value="${token}">
+            <div class="mb-3">
+                <label for="contrasena" class="form-label">Contraseña nueva</label>
+                <input type="password" id="contrasena" name="contrasena" class="form-control" required
+                       autocomplete="new-password">
+                <div class="form-text">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</div>
+            </div>
+            <div class="mb-3">
+                <label for="confirmacion" class="form-label">Repite la contraseña</label>
+                <input type="password" id="confirmacion" name="confirmacion" class="form-control" required
+                       autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Guardar contraseña</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

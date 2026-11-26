@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Iniciar sesión')}"></head>
+<body class="bg-light">
+<div th:replace="~{fragmentos :: franja}"></div>
+<main class="container py-5" style="max-width: 420px;">
+    <h1 class="h3 mb-1 text-center">ForenTrack</h1>
+    <p class="text-muted text-center mb-4">Trazabilidad de evidencias forenses</p>
+
+    <div th:if="${param.error != null and param.error[0] == 'credenciales'}" class="alert alert-danger">
+        Correo o contraseña incorrectos
+    </div>
+    <div th:if="${param.error != null and param.error[0] == 'bloqueada'}" class="alert alert-danger">
+        Cuenta bloqueada por 5 intentos fallidos. Intenta de nuevo en 15 minutos.
+    </div>
+    <div th:if="${param.error != null and param.error[0] == 'inactiva'}" class="alert alert-danger">
+        La cuenta está inactiva. Contacta al Administrador.
+    </div>
+    <div th:if="${param.salio}" class="alert alert-info">Cerraste sesión.</div>
+    <div th:if="${param.expirada}" class="alert alert-warning">Tu sesión fue cerrada.</div>
+    <div th:if="${param.restablecida}" class="alert alert-success">Contraseña actualizada. Ya puedes iniciar sesión.</div>
+
+    <form th:action="@{/login}" method="post" class="card card-body shadow-sm">
+        <div class="mb-3">
+            <label for="correo" class="form-label">Correo</label>
+            <input type="email" id="correo" name="correo" class="form-control" required autofocus
+                   autocomplete="username">
+        </div>
+        <div class="mb-3">
+            <label for="contrasena" class="form-label">Contraseña</label>
+            <input type="password" id="contrasena" name="contrasena" class="form-control" required
+                   autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
+        <a th:href="@{/recuperar}" class="d-block text-center mt-3 small">¿Olvidaste tu contraseña?</a>
+    </form>
+</main>
+</body>
+</html>
