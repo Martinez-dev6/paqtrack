@@ -86,20 +86,20 @@ cerrarParrafo();
 const css = `
 @page Section1 { size: 8.5in 11in; margin: 1in 1in 1in 1in; mso-header-margin: .5in; mso-footer-margin: .5in; }
 div.Section1 { page: Section1; }
-body { font-family: 'Times New Roman'; font-size: 12pt; }
+body { font-family: Arial; font-size: 12pt; }
 p { margin: 0 0 8pt 0; line-height: 150%; text-align: left; }
 .portada { text-align: center; padding-top: 2.5in; }
 .portada p { text-align: center; line-height: 200%; margin: 0 0 12pt 0; }
 .portada p.titulo { font-weight: bold; margin-bottom: 24pt; }
-h1 { font-family: 'Times New Roman'; font-size: 12pt; font-weight: bold; text-align: center; margin: 18pt 0 10pt 0; page-break-after: avoid; }
-h2 { font-family: 'Times New Roman'; font-size: 12pt; font-weight: bold; margin: 16pt 0 8pt 0; page-break-after: avoid; }
-h3 { font-family: 'Times New Roman'; font-size: 12pt; font-weight: bold; font-style: italic; margin: 12pt 0 6pt 0; page-break-after: avoid; }
+h1 { font-family: Arial; font-size: 12pt; font-weight: bold; text-align: center; margin: 18pt 0 10pt 0; page-break-after: avoid; }
+h2 { font-family: Arial; font-size: 12pt; font-weight: bold; margin: 16pt 0 8pt 0; page-break-after: avoid; }
+h3 { font-family: Arial; font-size: 12pt; font-weight: bold; font-style: italic; margin: 12pt 0 6pt 0; page-break-after: avoid; }
 table { border-collapse: collapse; width: 100%; margin: 4pt 0 12pt 0; }
-th, td { border: 1px solid #808080; padding: 3pt 5pt; font-size: 10pt; vertical-align: top; line-height: 115%; }
-th { background: #D9E2F3; font-weight: bold; text-align: left; }
+th, td { border: 1px solid #000000; padding: 3pt 5pt; font-size: 10pt; vertical-align: top; line-height: 115%; }
+th { background: #E7E6E6; font-weight: bold; text-align: left; }
 ul { margin: 0 0 8pt 0; }
 li { margin-bottom: 4pt; line-height: 140%; }
-table.gherkin td { background: #F2F2F2; border: 1px solid #BFBFBF; padding: 5pt 6pt; }
+table.gherkin td { background: #F7F7F7; border: 1px solid #A6A6A6; padding: 5pt 6pt; }
 p.c { margin: 0; line-height: 115%; font-size: 10pt; }
 p.g { font-family: Consolas; font-size: 8pt; margin: 0; line-height: 120%; }
 .code { font-family: Consolas; font-size: 10pt; }

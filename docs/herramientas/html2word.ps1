@@ -11,6 +11,9 @@ try {
     # Numero de pagina centrado al pie, como en el ejemplo APA
     $footer = $doc.Sections.Item(1).Footers.Item(1)
     $null = $footer.PageNumbers.Add(1, $true)
+    $footer.Range.Font.Name = "Arial"
+    $footer.Range.Font.Size = 12
+    $doc.Styles.Item(-1).Font.Name = "Arial"   # estilo Normal
     $doc.Save()
     $doc.SaveAs2([ref]$Pdf, [ref]17)
     "Paginas: " + $doc.ComputeStatistics(2)
