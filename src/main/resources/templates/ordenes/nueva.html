@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Registrar orden')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4" style="max-width: 820px;">
+    <h1 class="h3 mb-3">Registrar orden de envío</h1>
+    <form th:action="@{/ordenes/nueva}" th:object="${form}" method="post" class="card card-body shadow-sm" novalidate>
+        <h2 class="h6 text-uppercase text-muted">Remitente</h2>
+        <div class="row g-3 mb-3">
+            <div class="col-md-8">
+                <label for="remitenteNombre" class="form-label">Nombre</label>
+                <input type="text" th:field="*{remitenteNombre}" class="form-control" th:errorclass="is-invalid" maxlength="100">
+                <div class="invalid-feedback" th:errors="*{remitenteNombre}">Error</div>
+            </div>
+            <div class="col-md-4">
+                <label for="remitenteTelefono" class="form-label">Teléfono</label>
+                <input type="tel" th:field="*{remitenteTelefono}" class="form-control" th:errorclass="is-invalid" maxlength="10">
+                <div class="invalid-feedback" th:errors="*{remitenteTelefono}">Error</div>
+            </div>
+        </div>
+
+        <h2 class="h6 text-uppercase text-muted">Destinatario</h2>
+        <div class="row g-3 mb-3">
+            <div class="col-md-8">
+                <label for="destinatarioNombre" class="form-label">Nombre</label>
+                <input type="text" th:field="*{destinatarioNombre}" class="form-control" th:errorclass="is-invalid" maxlength="100">
+                <div class="invalid-feedback" th:errors="*{destinatarioNombre}">Error</div>
+            </div>
+            <div class="col-md-4">
+                <label for="destinatarioTelefono" class="form-label">Teléfono</label>
+                <input type="tel" th:field="*{destinatarioTelefono}" class="form-control" th:errorclass="is-invalid" maxlength="10">
+                <div class="invalid-feedback" th:errors="*{destinatarioTelefono}">Error</div>
+            </div>
+            <div class="col-md-8">
+                <label for="destinatarioDireccion" class="form-label">Dirección</label>
+                <input type="text" th:field="*{destinatarioDireccion}" class="form-control" th:errorclass="is-invalid" maxlength="150">
+                <div class="invalid-feedback" th:errors="*{destinatarioDireccion}">Error</div>
+            </div>
+            <div class="col-md-4">
+                <label for="destinatarioCiudad" class="form-label">Ciudad</label>
+                <input type="text" th:field="*{destinatarioCiudad}" class="form-control" th:errorclass="is-invalid" maxlength="60">
+                <div class="invalid-feedback" th:errors="*{destinatarioCiudad}">Error</div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="observaciones" class="form-label">Observaciones (opcional)</label>
+            <textarea th:field="*{observaciones}" rows="3" class="form-control" th:errorclass="is-invalid"
+                      maxlength="500"></textarea>
+            <div class="invalid-feedback" th:errors="*{observaciones}">Error</div>
+        </div>
+        <p class="small text-muted">El sistema asigna el código ORD-AAAA-NNNN y deja la orden en estado ABIERTA.</p>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Registrar orden</button>
+            <a th:href="@{/ordenes}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

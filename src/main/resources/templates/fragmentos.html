@@ -5,22 +5,22 @@
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${titulo} + ' · ForenTrack'">ForenTrack</title>
+    <title th:text="${titulo} + ' · PaqTrack'">PaqTrack</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 </head>
 
 <body>
 
-<!-- REQ-FT-029 -->
+<!-- REQ-PT-029 -->
 <div th:fragment="franja" th:if="${entornoPruebas}"
      class="bg-warning text-dark text-center small fw-semibold py-1">
     Entorno de pruebas: datos ficticios
 </div>
 
-<!-- HU-04: cada rol ve solo sus opciones (REQ-FT-014) -->
+<!-- HU-04: cada rol ve solo sus opciones (REQ-PT-014) -->
 <nav th:fragment="menu" class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand fw-bold" th:href="@{/}">ForenTrack</a>
+        <a class="navbar-brand fw-bold" th:href="@{/}">PaqTrack</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
                 aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
             <span class="navbar-toggler-icon"></span>
@@ -31,16 +31,28 @@
                     <a class="nav-link" th:href="@{/usuarios}">Usuarios</a>
                 </li>
                 <li class="nav-item"
-                    sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','FISCAL','TECNICO_RECEPCION','CUSTODIO','SUPERVISOR_LABORATORIO','PERITO','ANALISTA_DIGITAL','AUDITOR')">
-                    <a class="nav-link" th:href="@{/casos}">Casos</a>
+                    sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','JEFE_OPERACIONES','RECEPCIONISTA','OPERADOR_BODEGA','COORDINADOR_RUTAS','MENSAJERO','AUDITOR')">
+                    <a class="nav-link" th:href="@{/ordenes}">Órdenes</a>
                 </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','FISCAL')">
-                    <a class="nav-link" th:href="@{/casos/nuevo}">Registrar caso</a>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','JEFE_OPERACIONES')">
+                    <a class="nav-link" th:href="@{/ordenes/nueva}">Registrar orden</a>
                 </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','TECNICO_RECEPCION')">
-                    <a class="nav-link" th:href="@{/casos(estado='ABIERTO')}">Registrar evidencia</a>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','RECEPCIONISTA')">
+                    <a class="nav-link" th:href="@{/ordenes(estado='ABIERTA')}">Registrar paquete</a>
+                </li>
+                <!-- HU-10 -->
+                <li class="nav-item"
+                    sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','JEFE_OPERACIONES','RECEPCIONISTA','OPERADOR_BODEGA','COORDINADOR_RUTAS','MENSAJERO','AUDITOR')">
+                    <a class="nav-link" th:href="@{/bodegas}">Bodegas</a>
                 </li>
             </ul>
+            <!-- HU-13: rastrear un paquete por su código (REQ-PT-059) -->
+            <form th:action="@{/paquetes/rastrear}" method="get" class="d-flex me-lg-3 my-2 my-lg-0" role="search"
+                  sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','JEFE_OPERACIONES','RECEPCIONISTA','OPERADOR_BODEGA','COORDINADOR_RUTAS','MENSAJERO','AUDITOR')">
+                <input class="form-control form-control-sm me-2" type="search" name="codigo"
+                       placeholder="Rastrear paquete" aria-label="Código del paquete">
+                <button class="btn btn-outline-light btn-sm" type="submit">Rastrear</button>
+            </form>
             <div class="d-flex align-items-center gap-3" sec:authorize="isAuthenticated()">
                 <span class="navbar-text small text-light" th:if="${usuarioActual != null}"
                       th:text="${usuarioActual.nombre} + ' · ' + ${usuarioActual.rol.etiqueta}">Usuario · Rol</span>
@@ -56,6 +68,11 @@
     <div th:if="${ok}" class="alert alert-success" th:text="${ok}">Listo</div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}">Error</div>
 </div>
+
+<!-- Color del estado del paquete -->
+<span th:fragment="estadoPaquete(estado)" class="badge"
+      th:classappend="${estado == null} ? 'text-bg-light' : (${estado.name() == 'ENTREGADO'} ? 'text-bg-success' : (${estado.name() == 'EN_RUTA'} ? 'text-bg-info' : (${estado.name() == 'EN_TRASLADO'} ? 'text-bg-warning' : (${estado.name() == 'EN_BODEGA'} ? 'text-bg-primary' : 'text-bg-secondary'))))"
+      th:text="${estado}">ESTADO</span>
 
 <script th:fragment="scripts" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

@@ -17,27 +17,50 @@
             </a>
         </div>
         <div class="col-md-4"
-             sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','FISCAL','TECNICO_RECEPCION','CUSTODIO','SUPERVISOR_LABORATORIO','PERITO','ANALISTA_DIGITAL','AUDITOR')">
-            <a th:href="@{/casos}" class="card card-body text-decoration-none h-100">
-                <h2 class="h5">Casos</h2>
-                <p class="mb-0 text-muted">Buscar casos y ver sus evidencias.</p>
+             sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','JEFE_OPERACIONES','RECEPCIONISTA','OPERADOR_BODEGA','COORDINADOR_RUTAS','MENSAJERO','AUDITOR')">
+            <a th:href="@{/ordenes}" class="card card-body text-decoration-none h-100">
+                <h2 class="h5">Órdenes</h2>
+                <p class="mb-0 text-muted">Buscar órdenes de envío y ver sus paquetes.</p>
             </a>
         </div>
-        <div class="col-md-4" sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','FISCAL')">
-            <a th:href="@{/casos/nuevo}" class="card card-body text-decoration-none h-100">
-                <h2 class="h5">Registrar caso</h2>
-                <p class="mb-0 text-muted">Abrir un caso nuevo con título y descripción.</p>
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','JEFE_OPERACIONES')">
+            <a th:href="@{/ordenes/nueva}" class="card card-body text-decoration-none h-100">
+                <h2 class="h5">Registrar orden</h2>
+                <p class="mb-0 text-muted">Crear una orden con los datos del remitente y del destinatario.</p>
             </a>
         </div>
-        <div class="col-md-4" sec:authorize="hasAnyRole('ADMINISTRADOR','INVESTIGADOR','TECNICO_RECEPCION')">
-            <a th:href="@{/casos(estado='ABIERTO')}" class="card card-body text-decoration-none h-100">
-                <h2 class="h5">Registrar evidencia</h2>
-                <p class="mb-0 text-muted">Elige un caso abierto y registra su evidencia.</p>
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','RECEPCIONISTA')">
+            <a th:href="@{/ordenes(estado='ABIERTA')}" class="card card-body text-decoration-none h-100">
+                <h2 class="h5">Registrar paquete</h2>
+                <p class="mb-0 text-muted">Elige una orden abierta y registra su paquete en el mostrador.</p>
             </a>
+        </div>
+        <div class="col-md-4"
+             sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','JEFE_OPERACIONES','RECEPCIONISTA','OPERADOR_BODEGA','COORDINADOR_RUTAS','MENSAJERO','AUDITOR')">
+            <a th:href="@{/bodegas}" class="card card-body text-decoration-none h-100">
+                <h2 class="h5">Bodegas</h2>
+                <p class="mb-0 text-muted"
+                   sec:authorize="hasAnyRole('ADMINISTRADOR','OPERADOR_BODEGA')">Registrar, desactivar y consultar bodegas y puntos de atención.</p>
+                <p class="mb-0 text-muted"
+                   sec:authorize="!hasAnyRole('ADMINISTRADOR','OPERADOR_BODEGA')">Consultar bodegas y puntos de atención.</p>
+            </a>
+        </div>
+        <div class="col-md-8" sec:authorize="hasRole('OPERADOR_BODEGA')">
+            <div class="card card-body h-100 border-primary">
+                <h2 class="h5">Movimientos de bodega</h2>
+                <p class="mb-0 text-muted">Rastrea un paquete o ábrelo desde su orden para registrar su recepción,
+                    almacenamiento, traslado o despacho a ruta.</p>
+            </div>
+        </div>
+        <div class="col-md-8" sec:authorize="hasRole('MENSAJERO')">
+            <div class="card card-body h-100 border-primary">
+                <h2 class="h5">Entregas</h2>
+                <p class="mb-0 text-muted">Rastrea un paquete EN_RUTA por su código para registrar su entrega.</p>
+            </div>
         </div>
         <div class="col-12" sec:authorize="hasRole('CONSULTOR')">
             <div class="alert alert-info mb-0">
-                Tu rol es de solo lectura. El resumen de casos, evidencias y solicitudes llega en el Sprint 3 (HU-20).
+                Tu rol es de solo lectura. El resumen sin datos personales llega en el Sprint 3.
             </div>
         </div>
     </div>

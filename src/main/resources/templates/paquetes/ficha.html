@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head(${paquete.codigo})}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0 me-2" th:text="${paquete.codigo}">PQ</h1>
+        <span th:replace="~{fragmentos :: estadoPaquete(${paquete.estado})}"></span>
+    </div>
+
+    <!-- REQ-PT-055: aviso solo para paquetes FRAGIL -->
+    <div th:if="${paquete.fragil}" class="alert alert-warning fw-semibold">Paquete frágil: manipular con cuidado</div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <!-- HU-08: ficha de solo lectura (BR-PT-24) -->
+            <table class="table">
+                <tbody>
+                <tr><th style="width: 42%;">Código</th><td th:text="${paquete.codigo}"></td></tr>
+                <tr><th>Orden</th>
+                    <td><a th:href="@{/ordenes/{codigo}(codigo=${paquete.ordenCodigo})}" th:text="${paquete.ordenCodigo}"></a>
+                        <span class="text-muted small" th:text="'(' + ${orden.estado} + ')'"></span></td></tr>
+                <tr><th>Tipo</th><td th:text="${paquete.tipo.etiqueta}"></td></tr>
+                <tr><th>Contenido</th><td style="white-space: pre-line;" th:text="${paquete.descripcion}"></td></tr>
+                <tr><th>Peso</th><td th:text="${#numbers.formatDecimal(paquete.pesoKg, 1, 'POINT', 2, 'COMMA')} + ' kg'"></td></tr>
+                <tr><th>Valor declarado</th><td th:text="'$ ' + ${#numbers.formatInteger(paquete.valorDeclarado, 1, 'POINT')} + ' COP'"></td></tr>
+                <tr><th>Recepción en mostrador</th><td th:text="${@fechas.formatear(paquete.fechaRecepcion)}"></td></tr>
+                <tr><th>Registrado por</th>
+                    <td th:text="${paquete.registradoPorNombre} + ' (' + ${@fechas.formatear(paquete.registradoEn)} + ')'"></td></tr>
+                <tr><th>Estado</th><td th:text="${paquete.estado}"></td></tr>
+                <tr><th>Ubicación actual</th><td th:text="${paquete.ubicacion}"></td></tr>
+                <tr th:if="${paquete.recibidoPor != null}"><th>Recibió</th><td th:text="${paquete.recibidoPor}"></td></tr>
+                <!-- REQ-PT-026: se llena en el Sprint 3 -->
+                <tr><th>Prueba de entrega</th>
+                    <td th:text="${paquete.pruebaEntrega != null} ? ${paquete.pruebaEntrega} : 'Pendiente'"></td></tr>
+                </tbody>
+            </table>
+
+            <!-- HU-11 y HU-12: solo las acciones que permite la maquina de estados para este estado y este rol (REQ-PT-044) -->
+            <div th:unless="${#lists.isEmpty(permitidos)}" class="card border-primary mb-3">
+                <div class="card-header bg-primary text-white">Registrar movimiento</div>
+                <div class="card-body">
+                    <div th:if="${paquete.fragil}" class="alert alert-warning py-2 small fw-semibold">
+                        Paquete frágil: manipular con cuidado
+                    </div>
+                    <div th:each="mov : ${permitidos}" class="mb-4">
+                        <form th:action="@{/paquetes/{codigo}/movimientos/{ruta}(codigo=${paquete.codigo},ruta=${mov.ruta})}"
+                              method="post">
+                            <h2 class="h6" th:text="${mov.etiqueta}">Movimiento</h2>
+                            <input type="hidden" name="version" th:value="${paquete.version}">
+
+                            <!-- RECEPCION: desde el Mostrador a cualquier bodega activa, o al destino del traslado -->
+                            <div th:if="${mov.name() == 'RECEPCION'}" class="mb-2">
+                                <label class="form-label small" th:for="'bodega-' + ${mov.ruta}">Bodega que recibe</label>
+                                <select th:if="${paquete.estado.name() == 'REGISTRADO'}" name="bodega" class="form-select form-select-sm"
+                                        th:id="'bodega-' + ${mov.ruta}">
+                                    <option value="">Selecciona la bodega</option>
+                                    <option th:each="b : ${bodegasRecepcion}" th:value="${b.codigo}" th:text="${b.descripcionCorta}">BOD</option>
+                                </select>
+                                <th:block th:if="${paquete.estado.name() == 'EN_TRASLADO'}">
+                                    <input type="hidden" name="bodega" th:value="${paquete.bodegaDestinoCodigo}">
+                                    <input type="text" class="form-control form-control-sm" readonly th:id="'bodega-' + ${mov.ruta}"
+                                           th:value="${bodegaDestino != null} ? ${bodegaDestino.descripcionCorta} : ${paquete.bodegaDestinoCodigo}">
+                                </th:block>
+                            </div>
+
+                            <!-- ALMACENAMIENTO: nueva ubicacion dentro de la misma bodega -->
+                            <div th:if="${mov.name() == 'ALMACENAMIENTO'}" class="mb-2">
+                                <label class="form-label small" for="ubicacion">Nueva ubicación interna</label>
+                                <input type="text" id="ubicacion" name="ubicacion" class="form-control form-control-sm"
+                                       maxlength="40" placeholder="Por ejemplo Estante A-03">
+                                <div class="form-text" th:text="'Actual: ' + ${paquete.ubicacionInterna}">Actual</div>
+                            </div>
+
+                            <!-- TRASLADO: hacia otra bodega activa -->
+                            <div th:if="${mov.name() == 'TRASLADO'}" class="mb-2">
+                                <label class="form-label small" for="bodega-traslado">Bodega destino</label>
+                                <select id="bodega-traslado" name="bodega" class="form-select form-select-sm">
+                                    <option value="">Selecciona la bodega destino</option>
+                                    <option th:each="b : ${bodegasTraslado}" th:value="${b.codigo}" th:text="${b.descripcionCorta}">BOD</option>
+                                </select>
+                            </div>
+
+                            <!-- ENTREGA: nombre de quien recibe -->
+                            <div th:if="${mov.name() == 'ENTREGA'}" class="mb-2">
+                                <label class="form-label small" for="recibidoPor">Nombre de quien recibe</label>
+                                <input type="text" id="recibidoPor" name="recibidoPor" class="form-control form-control-sm"
+                                       maxlength="100">
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small" th:for="'obs-' + ${mov.ruta}">Observación (opcional)</label>
+                                <input type="text" name="observacion" class="form-control form-control-sm" maxlength="300"
+                                       th:id="'obs-' + ${mov.ruta}">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm" th:text="'Registrar ' + ${#strings.toLowerCase(mov.etiqueta)}">Registrar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HU-13: historial cronologico, solo lectura (REQ-PT-057 y REQ-PT-058) -->
+        <div class="col-lg-7">
+            <h2 class="h5">Historial del paquete</h2>
+            <p class="small text-muted">Del evento más antiguo al más reciente. El historial no se edita ni se borra.</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                    <tr><th>#</th><th>Fecha y hora</th><th>Movimiento</th><th>Estado</th><th>Origen → destino</th><th>Usuario</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${historial}">
+                        <td th:text="${m.secuencia}">1</td>
+                        <td class="text-nowrap" th:text="${@fechas.formatear(m.fechaHora)}">fecha</td>
+                        <td>
+                            <span class="fw-semibold" th:text="${m.tipo.etiqueta}">Tipo</span>
+                            <div class="small text-muted" th:if="${m.recibidoPor != null}" th:text="'Recibió: ' + ${m.recibidoPor}"></div>
+                            <div class="small text-muted fst-italic" th:if="${m.observacion != null}" th:text="${m.observacion}"></div>
+                        </td>
+                        <td class="small text-nowrap"
+                            th:text="${m.estadoAnterior != null} ? ${m.estadoAnterior} + ' → ' + ${m.estadoNuevo} : ${m.estadoNuevo}">estado</td>
+                        <td class="small"
+                            th:text="${m.origen != null} ? ${m.origen} + ' → ' + ${m.destino} : ${m.destino}">origen</td>
+                        <td class="small">
+                            <span th:text="${m.usuarioNombre}">Nombre</span>
+                            <div class="text-muted" th:text="${m.usuario} + ' · ' + ${m.rol.etiqueta}">correo</div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <a th:href="@{/ordenes/{codigo}(codigo=${paquete.ordenCodigo})}" class="btn btn-secondary mt-2">Volver a la orden</a>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

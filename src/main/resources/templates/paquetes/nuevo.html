@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Registrar paquete')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4" style="max-width: 720px;">
+    <h1 class="h3 mb-1">Registrar paquete</h1>
+    <p class="text-muted"
+       th:text="'Orden ' + ${orden.codigo} + ' · para ' + ${orden.destinatarioNombre} + ' (' + ${orden.destinatarioCiudad} + ')'">Orden</p>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <form th:if="${orden.estado.name() != 'CERRADA'}"
+          th:action="@{/ordenes/{codigo}/paquetes/nuevo(codigo=${orden.codigo})}" th:object="${form}"
+          method="post" class="card card-body shadow-sm" novalidate>
+        <div class="mb-3">
+            <label for="tipo" class="form-label">Tipo</label>
+            <select th:field="*{tipo}" class="form-select" th:errorclass="is-invalid">
+                <option value="">Selecciona el tipo</option>
+                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{tipo}">Error</div>
+        </div>
+        <div class="mb-3">
+            <label for="descripcion" class="form-label">Descripción del contenido</label>
+            <textarea th:field="*{descripcion}" rows="3" class="form-control" th:errorclass="is-invalid"
+                      maxlength="300"></textarea>
+            <div class="invalid-feedback" th:errors="*{descripcion}">Error</div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label for="pesoKg" class="form-label">Peso (kg)</label>
+                <input type="number" step="0.01" min="0.1" max="50" th:field="*{pesoKg}" class="form-control"
+                       th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{pesoKg}">Error</div>
+            </div>
+            <div class="col-md-6">
+                <label for="valorDeclarado" class="form-label">Valor declarado (COP)</label>
+                <input type="number" step="1" min="0" th:field="*{valorDeclarado}" class="form-control"
+                       th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{valorDeclarado}">Error</div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="fechaRecepcion" class="form-label">Fecha y hora de recepción en mostrador</label>
+            <input type="datetime-local" th:field="*{fechaRecepcion}" class="form-control"
+                   th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{fechaRecepcion}">Error</div>
+        </div>
+        <p class="small text-muted">El sistema asigna el código; el paquete queda REGISTRADO en el Mostrador.</p>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Registrar paquete</button>
+            <a th:href="@{/ordenes/{codigo}(codigo=${orden.codigo})}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

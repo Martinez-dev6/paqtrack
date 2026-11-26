@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Órdenes')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Órdenes de envío</h1>
+        <a th:href="@{/ordenes/nueva}" class="btn btn-primary"
+           sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','JEFE_OPERACIONES')">Registrar orden</a>
+    </div>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <!-- HU-06: buscar por codigo o filtrar por estado -->
+    <form th:action="@{/ordenes}" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="codigo" th:value="${codigo}" class="form-control"
+                   placeholder="Código, por ejemplo ORD-2026-0001">
+        </div>
+        <div class="col-md-4">
+            <select name="estado" class="form-select">
+                <option value="">Todos los estados</option>
+                <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"
+                        th:selected="${e == estado}">ESTADO</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-fill">Buscar</button>
+            <a th:href="@{/ordenes}" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <div th:if="${#lists.isEmpty(ordenes)}" class="alert alert-light border">No se encontraron órdenes</div>
+
+    <div th:unless="${#lists.isEmpty(ordenes)}" class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr><th>Código</th><th>Destinatario</th><th>Ciudad</th><th>Estado</th><th>Creada por</th><th>Fecha</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${ordenes}">
+                <td><a th:href="@{/ordenes/{codigo}(codigo=${o.codigo})}" th:text="${o.codigo}">ORD</a></td>
+                <td th:text="${o.destinatarioNombre}">Nombre</td>
+                <td th:text="${o.destinatarioCiudad}">Ciudad</td>
+                <td><span class="badge"
+                          th:classappend="${o.estado.name() == 'CERRADA'} ? 'text-bg-secondary' : (${o.estado.name() == 'EN_PROCESO'} ? 'text-bg-info' : 'text-bg-primary')"
+                          th:text="${o.estado}">ABIERTA</span></td>
+                <td th:text="${o.creadoPorNombre}">Nombre</td>
+                <td th:text="${@fechas.formatear(o.creadoEn)}">fecha</td>
+                <td class="text-end">
+                    <a th:if="${o.estado.name() != 'CERRADA'}"
+                       th:href="@{/ordenes/{codigo}/paquetes/nuevo(codigo=${o.codigo})}"
+                       class="btn btn-sm btn-outline-success"
+                       sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','RECEPCIONISTA')">Registrar paquete</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

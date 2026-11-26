@@ -4,8 +4,8 @@
 <body class="bg-light">
 <div th:replace="~{fragmentos :: franja}"></div>
 <main class="container py-5" style="max-width: 420px;">
-    <h1 class="h3 mb-1 text-center">ForenTrack</h1>
-    <p class="text-muted text-center mb-4">Trazabilidad de evidencias forenses</p>
+    <h1 class="h3 mb-1 text-center">PaqTrack</h1>
+    <p class="text-muted text-center mb-4">Trazabilidad de envíos y paquetes</p>
 
     <div th:if="${param.error != null and param.error[0] == 'credenciales'}" class="alert alert-danger">
         Correo o contraseña incorrectos

@@ -7,6 +7,6 @@ RUN mvn -q package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=construccion /app/target/forentrack-0.1.0.jar app.jar
+COPY --from=construccion /app/target/paqtrack-0.2.0.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

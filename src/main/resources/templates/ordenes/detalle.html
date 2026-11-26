@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head(${orden.codigo})}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1" th:text="${orden.codigo}">ORD</h1>
+            <span class="badge"
+                  th:classappend="${orden.estado.name() == 'CERRADA'} ? 'text-bg-secondary' : (${orden.estado.name() == 'EN_PROCESO'} ? 'text-bg-info' : 'text-bg-primary')"
+                  th:text="${orden.estado}">ABIERTA</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <!-- HU-09: el boton solo lo ven el Jefe de operaciones y el Administrador, y solo si hay un estado siguiente -->
+            <form th:if="${siguienteEstado != null}" th:action="@{/ordenes/{codigo}/estado(codigo=${orden.codigo})}"
+                  method="post" class="m-0" sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_OPERACIONES')">
+                <input type="hidden" name="nuevo" th:value="${siguienteEstado}">
+                <button type="submit" class="btn btn-warning"
+                        th:text="${siguienteEstado.name() == 'CERRADA'} ? 'Cerrar la orden' : 'Pasar a EN_PROCESO'">Cambiar estado</button>
+            </form>
+            <a th:if="${orden.estado.name() != 'CERRADA'}"
+               th:href="@{/ordenes/{codigo}/paquetes/nuevo(codigo=${orden.codigo})}"
+               class="btn btn-success"
+               sec:authorize="hasAnyRole('ADMINISTRADOR','ASESOR_SERVICIO','RECEPCIONISTA')">Registrar paquete</a>
+        </div>
+    </div>
+
+    <div th:if="${orden.estado.name() == 'EN_PROCESO' and sinEntregar > 0}" class="alert alert-light border small"
+         sec:authorize="hasAnyRole('ADMINISTRADOR','JEFE_OPERACIONES')"
+         th:text="'Para cerrar la orden, todos sus paquetes deben estar ENTREGADO. Faltan ' + ${sinEntregar} + '.'">Faltan</div>
+    <div th:if="${orden.estado.name() == 'CERRADA'}" class="alert alert-secondary small">
+        La orden está CERRADA: no admite cambios de estado, paquetes nuevos ni movimientos.
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card card-body h-100">
+                <h2 class="h6 text-uppercase text-muted">Remitente</h2>
+                <p class="mb-1 fw-semibold" th:text="${orden.remitenteNombre}">Nombre</p>
+                <p class="mb-0" th:text="'Tel. ' + ${orden.remitenteTelefono}">Teléfono</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card card-body h-100">
+                <h2 class="h6 text-uppercase text-muted">Destinatario</h2>
+                <p class="mb-1 fw-semibold" th:text="${orden.destinatarioNombre}">Nombre</p>
+                <p class="mb-1" th:text="${orden.destinatarioDireccion} + ', ' + ${orden.destinatarioCiudad}">Dirección</p>
+                <p class="mb-0" th:text="'Tel. ' + ${orden.destinatarioTelefono}">Teléfono</p>
+            </div>
+        </div>
+        <div class="col-12" th:if="${orden.observaciones != null}">
+            <div class="card card-body">
+                <h2 class="h6 text-uppercase text-muted">Observaciones</h2>
+                <p class="mb-0" style="white-space: pre-line;" th:text="${orden.observaciones}">Observaciones</p>
+            </div>
+        </div>
+    </div>
+    <p class="small text-muted mb-1"
+       th:text="'Creada por ' + ${orden.creadoPorNombre} + ' el ' + ${@fechas.formatear(orden.creadoEn)}">Creada</p>
+    <p class="small text-muted" th:if="${orden.estadoCambiadoEn != null}"
+       th:text="'Último cambio de estado por ' + ${orden.estadoCambiadoPorNombre} + ' (' + ${orden.estadoCambiadoPor} + ') el ' + ${@fechas.formatear(orden.estadoCambiadoEn)}">Cambio</p>
+
+    <!-- HU-08 -->
+    <h2 class="h5 mt-4">Paquetes</h2>
+    <div th:if="${#lists.isEmpty(paquetes)}" class="alert alert-light border">
+        Esta orden no tiene paquetes registrados
+    </div>
+    <div th:unless="${#lists.isEmpty(paquetes)}" class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr><th>Código</th><th>Tipo</th><th>Estado</th><th>Ubicación actual</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${paquetes}">
+                <td><a th:href="@{/paquetes/{codigo}(codigo=${p.codigo})}" th:text="${p.codigo}">PQ</a></td>
+                <td th:text="${p.tipo.etiqueta}">Tipo</td>
+                <td><span th:replace="~{fragmentos :: estadoPaquete(${p.estado})}"></span></td>
+                <td th:text="${p.ubicacion}">Mostrador</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <a th:href="@{/ordenes}" class="btn btn-secondary">Volver a órdenes</a>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

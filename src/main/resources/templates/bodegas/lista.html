@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Bodegas')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Bodegas y puntos de atención</h1>
+        <a th:href="@{/bodegas/nueva}" class="btn btn-primary"
+           sec:authorize="hasAnyRole('ADMINISTRADOR','OPERADOR_BODEGA')">Registrar bodega</a>
+    </div>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <!-- REQ-PT-034 y REQ-PT-040: se listan todas, activas e inactivas; no hay opción de borrar -->
+    <div th:if="${#lists.isEmpty(bodegas)}" class="alert alert-light border">No hay bodegas registradas</div>
+    <div th:unless="${#lists.isEmpty(bodegas)}" class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr><th>Código</th><th>Nombre</th><th>Ciudad</th><th>Tipo</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${bodegas}">
+                <td th:text="${b.codigo}">BOD</td>
+                <td th:text="${b.nombre}">Nombre</td>
+                <td th:text="${b.ciudad}">Ciudad</td>
+                <td th:text="${b.tipo.etiqueta}">Tipo</td>
+                <td>
+                    <span th:if="${b.activa}" class="badge text-bg-success">ACTIVA</span>
+                    <span th:unless="${b.activa}" class="badge text-bg-secondary">INACTIVA</span>
+                </td>
+                <td class="text-end" sec:authorize="hasAnyRole('ADMINISTRADOR','OPERADOR_BODEGA')">
+                    <form th:if="${b.activa}" th:action="@{/bodegas/{codigo}/desactivar(codigo=${b.codigo})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Desactivar</button>
+                    </form>
+                    <form th:unless="${b.activa}" th:action="@{/bodegas/{codigo}/activar(codigo=${b.codigo})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-success btn-sm">Activar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>

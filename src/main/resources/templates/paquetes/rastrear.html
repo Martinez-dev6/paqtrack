@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Rastrear paquete')}"></head>
+<body>
+<div th:replace="~{fragmentos :: franja}"></div>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container py-4" style="max-width: 640px;">
+    <h1 class="h3 mb-3">Rastrear paquete</h1>
+    <!-- REQ-PT-060 -->
+    <div th:if="${!#strings.isEmpty(codigo)}" class="alert alert-warning"
+         th:text="'No se encontró el paquete ' + ${codigo}">No se encontró</div>
+    <form th:action="@{/paquetes/rastrear}" method="get" class="card card-body shadow-sm">
+        <label for="codigo" class="form-label">Código del paquete</label>
+        <div class="input-group">
+            <input type="text" id="codigo" name="codigo" class="form-control" th:value="${codigo}"
+                   placeholder="Por ejemplo ORD-2026-0001-PQ-001" required autofocus>
+            <button type="submit" class="btn btn-primary">Rastrear</button>
+        </div>
+    </form>
+</main>
+<script th:replace="~{fragmentos :: scripts}"></script>
+</body>
+</html>
