@@ -1,72 +1,72 @@
-# ForenTrack · Sprint 1
+# PaqTrack · Sprint 2
 
-Prototipo web para registrar, custodiar y auditar evidencias forenses. Este incremento cubre el Sprint 1: los 10 roles inician sesión y ven solo sus opciones, el Administrador gestiona usuarios, y los roles autorizados registran casos y evidencias.
+Prototipo web para la trazabilidad de envíos y paquetes de una empresa de mensajería. Incluye el Sprint 1 (acceso por rol, usuarios, órdenes y paquetes) y el Sprint 2: estado de la orden, bodegas, recepción, movimientos con máquina de estados e historial del paquete.
 
 **Tecnología:** Java 21, Spring Boot 3.5, Spring Security, MongoDB, Thymeleaf y Bootstrap 5.
 
-## Cómo ejecutarlo
+**Documentos:** especificación aprobada en [docs/specs/sprint2-spec.md](docs/specs/sprint2-spec.md); entregas en [docs/entregas/](docs/entregas/).
 
-### Opción A: todo con Docker
+## Cómo probarlo en Spring Tools for Eclipse (STS)
 
-```bash
-docker compose up --build
-```
+1. Verifica que el servicio **MongoDB** esté en ejecución (Servicios de Windows → MongoDB → En ejecución).
+2. En STS, clic derecho sobre el proyecto **forentrack** → **Maven → Update Project…** → marca *Force Update of Snapshots/Releases* → **OK**. Así STS descarga la dependencia nueva de pruebas y reconoce el paquete `co.edu.uts.paqtrack`.
+3. Si te queda una configuración de ejecución vieja de ForenTrack, bórrala: **Run → Run Configurations… → Spring Boot App → ForenTrack… → Delete**. La clase principal ahora es `co.edu.uts.paqtrack.PaqTrackApplication`.
+4. Clic derecho sobre el proyecto → **Run As → Spring Boot App**. En la consola aparece `Started PaqTrackApplication`.
+5. Abre http://localhost:8080 e inicia sesión con un usuario de prueba.
+6. Para correr las pruebas: clic derecho sobre el proyecto → **Run As → JUnit Test** (o **Maven test**). Deben pasar las 108.
 
-Abre http://localhost:8080
-
-### Opción B: MongoDB en Docker y la app con Maven (o desde el IDE)
-
-```bash
-docker compose up -d mongo
-mvn spring-boot:run
-```
-
-Si ya tienes MongoDB instalado en tu equipo (puerto 27017), basta con `mvn spring-boot:run`. Para otra base de datos, usa la variable `MONGODB_URI`.
+La primera vez se crea la base de datos `paqtrack` con 9 usuarios de prueba y 2 bodegas de ejemplo (BOD-001 Bodega Central, Bucaramanga; BOD-002 Bodega Norte, Cúcuta). Los warnings de STS por `DaoAuthenticationProvider()` y `setUserDetailsService` son esperados.
 
 ## Usuarios de prueba
 
-La primera vez que arranca, la app crea un usuario ficticio por rol. Todos usan la contraseña **`Forense#2026`**.
+Todos usan la contraseña **`Envio#2026`**. Los datos son ficticios (Ley 1581 de 2012).
 
 | Rol | Correo |
 | --- | --- |
-| Administrador | admin@forentrack.test |
-| Investigador | investigador1@forentrack.test |
-| Fiscal | fiscal1@forentrack.test |
-| Técnico de recepción | tecnico1@forentrack.test |
-| Custodio | custodio1@forentrack.test |
-| Supervisor de laboratorio | supervisor1@forentrack.test |
-| Perito | perito1@forentrack.test |
-| Analista digital | analista1@forentrack.test |
-| Auditor | auditor1@forentrack.test |
-| Consultor | consultor1@forentrack.test |
+| Administrador | admin@paqtrack.test |
+| Asesor de servicio | asesor1@paqtrack.test |
+| Jefe de operaciones | jefe1@paqtrack.test |
+| Recepcionista | recepcion1@paqtrack.test |
+| Operador de bodega | bodega1@paqtrack.test |
+| Coordinador de rutas | rutas1@paqtrack.test |
+| Mensajero | mensajero1@paqtrack.test |
+| Auditor | auditor1@paqtrack.test |
+| Consultor | consultor1@paqtrack.test |
+
+## Recorrido para la demo (unos 10 minutos)
+
+1. **Asesor** (`asesor1`): *Registrar orden* con remitente y destinatario ficticios → queda **ORD-2026-0001 ABIERTA**. En la orden, *Registrar paquete* de tipo **Frágil**, 2,5 kg → queda **ORD-2026-0001-PQ-001 REGISTRADO en Mostrador**. El Asesor **no** ve el botón para cambiar el estado de la orden.
+2. **Operador de bodega** (`bodega1`), en *Bodegas*:
+   - Registra «bodega central» en Bucaramanga → **rechazo**: «Ya existe una bodega con ese nombre en Bucaramanga» (HU-10).
+   - Registra «Punto Cabecera», Bucaramanga, Punto de atención → **BOD-003 ACTIVA**.
+3. Sigue como **Operador**: en el menú, *Rastrear* `ord-2026-0001-pq-001` (en minúsculas también funciona). La ficha muestra el aviso **«Paquete frágil: manipular con cuidado»**, solo la acción **Recepción** y el historial con el evento **Registro**.
+   - *Recepción* en BOD-001 → **EN_BODEGA**, «Zona de recepción».
+   - *Almacenamiento* con la ubicación «zona de recepción» → **rechazo** (debe ser distinta). Luego con «Estante A-03» → aceptado.
+   - *Traslado* a BOD-002 con la observación «Sale en el camión de las 14:00» → **EN_TRASLADO**.
+4. Con el paquete en camino, en *Bodegas* intenta **Desactivar BOD-002** → **rechazo**: «La bodega tiene 1 paquete(s) en ella o en camino».
+5. Vuelve al paquete: *Recepción* (la bodega destino ya viene fijada) → EN_BODEGA en BOD-002. *Despacho a ruta* → **EN_RUTA**. El Operador ya no ve acciones: la entrega es del Mensajero.
+6. **Seguridad en el servidor:** como Operador, si se envía directamente la petición de entrega, el sistema responde «Acceso no autorizado» y lo registra en la auditoría (lo prueba `SeguridadWebTest`). También puedes entrar como `consultor1` y abrir `http://localhost:8080/paquetes/ORD-2026-0001-PQ-001`: sale **Acceso no autorizado**.
+7. **Mensajero** (`mensajero1`): *Rastrear* `ORD-2026-0001-PQ-099` → «No se encontró el paquete…». Rastrear el paquete real → acción **Entrega**. Entregar sin nombre → **rechazo**. Con «Marta Rincón» → **ENTREGADO**, «Entregado a Marta Rincón».
+8. Muestra el **historial**: 7 eventos en orden cronológico, con origen → destino, usuario, rol, fecha-hora y observación. No hay opción de editar ni borrar.
+9. **Jefe de operaciones** (`jefe1`): abre la orden → *Pasar a EN_PROCESO* → *Cerrar la orden* → **CERRADA**. La orden ya no ofrece cambiar el estado ni registrar paquetes. (Si se intenta cerrar con un paquete sin entregar, sale «La orden tiene 1 paquete(s) sin entregar».)
+10. Cierre: ejecuta las pruebas JUnit en STS y muestra las **108 en verde**, en especial `ReglasMovimientoTest`, que recorre toda la máquina de estados sin base de datos.
 
 ## Qué historia cubre cada parte
 
 | HU | Qué hace | Dónde está |
 | --- | --- | --- |
-| HU-01 | Iniciar y cerrar sesión; bloqueo tras 5 intentos fallidos (15 min); sesión de 30 min | `seguridad/`, `UsuarioService` |
-| HU-02 | Recuperar contraseña con enlace de un solo uso que vence en 30 min; máximo 5 solicitudes por hora | `RecuperacionService`, `RecuperacionController` |
-| HU-03 | El Administrador crea usuarios con uno de los 10 roles y desactiva cuentas | `UsuarioService`, `UsuarioController` |
-| HU-04 | Menú según el rol y bloqueo en el servidor de las URL no autorizadas | `SeguridadConfig`, `fragmentos.html` |
-| HU-05 | Registrar caso con código CASO-AAAA-NNNN en estado ABIERTO | `CasoService`, `CasoController` |
-| HU-06 | Buscar casos por código o filtrar por estado | `CasoService.buscar` |
-| HU-07 | Registrar evidencia con código {caso}-EV-NNN; rechaza casos cerrados y fechas futuras | `EvidenciaService` |
-| HU-08 | Listar evidencias de un caso y ver la ficha; hash SHA-256 «Pendiente» en las digitales | `casos/detalle.html`, `evidencias/ficha.html` |
-| Transversal | Auditoría (colección `auditoria`), contraseñas con BCrypt, franja de entorno de pruebas | `AuditoriaService`, `SeguridadConfig` |
-
-## Recorrido para la demo
-
-1. Entra como **admin@forentrack.test**. Verás Usuarios, Casos, Registrar caso y Registrar evidencia.
-2. Crea un usuario con rol Perito. En el entorno de pruebas, el enlace para definir su contraseña aparece en pantalla y en la consola.
-3. Entra como **perito1@forentrack.test**: solo verás Casos. Si escribes `/casos/nuevo` en la barra de direcciones, sale «Acceso no autorizado».
-4. Entra como **fiscal1@forentrack.test** y registra un caso.
-5. Entra como **tecnico1@forentrack.test** y registra una evidencia digital en ese caso. Abre su ficha: el hash dice «Pendiente».
-6. Equivócate de contraseña 5 veces con una cuenta: queda bloqueada 15 minutos.
-7. En "¿Olvidaste tu contraseña?", escribe un correo existente y uno inexistente. El mensaje es el mismo; el enlace solo se genera para el existente y aparece en la consola.
+| HU-01 a HU-04 | Sesión, bloqueo, recuperación, usuarios y menú por rol | `seguridad/`, `UsuarioService`, `RecuperacionService`, `fragmentos.html` |
+| HU-05 y HU-06 | Registrar y buscar órdenes ORD-AAAA-NNNN | `OrdenService`, `OrdenController` |
+| HU-07 y HU-08 | Registrar paquetes {orden}-PQ-NNN y ver su ficha | `PaqueteService`, `PaqueteController` |
+| HU-09 | Estado de la orden ABIERTA → EN_PROCESO → CERRADA | `dominio/ReglasOrden`, `OrdenService.cambiarEstado` |
+| HU-10 | Bodegas BOD-NNN: registrar, desactivar, reactivar (no se borran) | `BodegaService`, `BodegaController` |
+| HU-11 y HU-12 | Recepción, almacenamiento, traslado, despacho y entrega | `dominio/ReglasMovimiento` (máquina de estados pura), `MovimientoService` |
+| HU-13 | Historial cronológico de solo inserción y rastreo por código | `MovimientoRepository` (sin save ni delete), `paquetes/ficha.html` |
+| Transversal | Auditoría de aciertos y rechazos, franja de pruebas, BCrypt | `AuditoriaService`, `SeguridadConfig` |
 
 ## Notas
 
-- **Correo simulado:** los correos (recuperación y bienvenida) se escriben en la consola del servidor con la etiqueta `[CORREO SIMULADO]`. Para envíos reales se cambia `CorreoService` por `JavaMailSender`.
-- **Arquitectura:** el plan define microservicios (usuarios, casos y evidencias). Este Sprint 1 es una sola aplicación con un paquete por dominio. Así, separarla después en servicios es directo.
-- **Datos:** todos los datos de prueba son ficticios (Ley 1581 de 2012).
-- **Pruebas:** `mvn test` ejecuta las pruebas de la política de contraseñas (AC-009.1).
+- **Correo simulado:** los correos se escriben en la consola del servidor con la etiqueta `[CORREO SIMULADO]`.
+- **Fechas:** se guardan en UTC y se muestran en hora de Bogotá.
+- **Concurrencia:** si dos usuarios mueven el mismo paquete a la vez, solo se acepta el primero (`@Version` en `Paquete`).
+- **Docker (opcional):** `docker compose up --build` levanta MongoDB y la app.

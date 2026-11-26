@@ -11,7 +11,7 @@
 
 # Introducción
 
-Este documento desarrolla las 5 historias de usuario del Sprint 2 de PaqTrack (HU-09 a HU-13) en formato SDD: cada historia trae sus reglas de negocio, sus requisitos en notación EARS y sus criterios de aceptación en Given/When/Then. Continúa la numeración del Sprint 1 (BR-PT-01 a BR-PT-25, REQ-PT-001 a REQ-PT-029, NFR-PT-001 y NFR-PT-002, SUP-01 a SUP-08, ACL-01 a ACL-03).
+Este documento desarrolla las 5 historias de usuario del Sprint 2 de PaqTrack (HU-09 a HU-13) en formato SDD: cada historia trae sus reglas de negocio, sus requisitos en notación EARS y sus criterios de aceptación en Given/When/Then. Continúa la numeración del Sprint 1 (BR-PT-01 a BR-PT-25, REQ-PT-001 a REQ-PT-029, NFR-PT-001 y NFR-PT-002, SUP-01 a SUP-08, SUP-24 y SUP-25, ACL-01 a ACL-03).
 
 **Meta del Sprint 2.** Al terminar el sprint, el Operador de bodega puede recibir, almacenar, trasladar y despachar un paquete, el Mensajero puede entregarlo, y cualquier rol autorizado puede consultar su historial cronológico, sin movimientos incoherentes y sin órdenes cerradas modificables.
 
@@ -620,13 +620,13 @@ Scenario: AC-NFR-004.1 Regla probada sin base de datos
 
 # Matriz de Trazabilidad del Sprint 2
 
-Las 5 historias quedan cubiertas por 32 requisitos EARS, 2 no funcionales y 44 escenarios. La columna Prueba se llena cuando se deriven las pruebas automatizadas.
+Las 5 historias quedan cubiertas por 32 requisitos EARS, 2 no funcionales y 44 escenarios. La columna Prueba indica las clases JUnit (cada método lleva el AC en su nombre, por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`) y lo que se verificó a mano en la aplicación con MongoDB. Resultado: 108 pruebas automatizadas, 0 fallas.
 
 | HU | Requisitos | Criterios de aceptación | Prueba |
 | --- | --- | --- | --- |
-| HU-09 | REQ-PT-030 a REQ-PT-033 | AC-030.1, AC-030.2, AC-031.1, AC-032.1, AC-033.1, AC-033.2, AC-033.3 | |
-| HU-10 | REQ-PT-034 a REQ-PT-040 | AC-034.1, AC-035.1, AC-035.2, AC-036.1, AC-037.1, AC-037.2, AC-038.1, AC-038.2, AC-039.1, AC-040.1 | |
-| HU-11 | REQ-PT-041 a REQ-PT-043 | AC-041.1, AC-041.2, AC-042.1, AC-043.1 | |
-| HU-12 | REQ-PT-044 a REQ-PT-055 | AC-044.1, AC-045.1, AC-045.2, AC-046.1, AC-047.1, AC-048.1, AC-049.1, AC-050.1, AC-051.1, AC-052.1, AC-053.1, AC-054.1, AC-054.2, AC-055.1 | |
-| HU-13 | REQ-PT-056 a REQ-PT-060 | AC-056.1, AC-057.1, AC-058.1, AC-059.1, AC-059.2, AC-060.1 | |
-| Transversal | REQ-PT-061, NFR-PT-003, NFR-PT-004 | AC-061.1, AC-NFR-003.1, AC-NFR-004.1 | |
+| HU-09 | REQ-PT-030 a REQ-PT-033 | AC-030.1, AC-030.2, AC-031.1, AC-032.1, AC-033.1, AC-033.2, AC-033.3 | `ReglasOrdenTest`, `OrdenServiceTest`, `SeguridadWebTest` (AC-030.1, AC-030.2), `ReglasMovimientoTest.ac033_2`; manual: AC-033.3 |
+| HU-10 | REQ-PT-034 a REQ-PT-040 | AC-034.1, AC-035.1, AC-035.2, AC-036.1, AC-037.1, AC-037.2, AC-038.1, AC-038.2, AC-039.1, AC-040.1 | `BodegaServiceTest`, `SeguridadWebTest` (AC-035.2, AC-040.1); manual: AC-034.1, AC-037.1, AC-037.2, AC-038.1 |
+| HU-11 | REQ-PT-041 a REQ-PT-043 | AC-041.1, AC-041.2, AC-042.1, AC-043.1 | `ReglasMovimientoTest`, `MovimientoServiceTest.ac041_1`, `SeguridadWebTest.ac041_2` |
+| HU-12 | REQ-PT-044 a REQ-PT-055 | AC-044.1, AC-045.1, AC-045.2, AC-046.1, AC-047.1, AC-048.1, AC-049.1, AC-050.1, AC-051.1, AC-052.1, AC-053.1, AC-054.1, AC-054.2, AC-055.1 | `ReglasMovimientoTest`, `MovimientoServiceTest`, `SeguridadWebTest` (AC-052.1); manual: AC-055.1 |
+| HU-13 | REQ-PT-056 a REQ-PT-060 | AC-056.1, AC-057.1, AC-058.1, AC-059.1, AC-059.2, AC-060.1 | `MovimientoRepositoryTest` y `SeguridadWebTest` (AC-058.1, AC-059.2); manual: AC-056.1, AC-057.1, AC-059.1, AC-060.1 |
+| Transversal | REQ-PT-061, NFR-PT-003, NFR-PT-004 | AC-061.1, AC-NFR-003.1, AC-NFR-004.1 | `MovimientoServiceTest.ac061_1`; `ReglasMovimientoTest` y `ReglasOrdenTest` corren sin MongoDB (AC-NFR-004.1); manual: AC-NFR-003.1 |
