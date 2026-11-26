@@ -1,33 +1,56 @@
 package co.edu.uts.paqtrack.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.time.Instant;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document(collection = "usuarios")
+@Entity
+@Table(name = "usuarios")
 public class Usuario {
 
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
     private String nombre;
+
     /** BR-PT-08: el correo es unico. */
-    @Indexed(unique = true)
+    @Column(nullable = false, unique = true, length = 150)
     private String correo;
+
     /** NFR-PT-001: solo se guarda el hash BCrypt, nunca la contrasena. */
+    @Column(name = "contrasena_hash", nullable = false, length = 100)
     private String contrasenaHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
     private Rol rol;
+
+    @Column(nullable = false)
     private boolean activo = true;
+
+    @Column(name = "intentos_fallidos", nullable = false)
     private int intentosFallidos;
+
+    @Column(name = "bloqueado_hasta")
     private Instant bloqueadoHasta;
+
+    @Column(name = "creado_en", nullable = false)
     private Instant creadoEn = Instant.now();
 
     public boolean estaBloqueado(Instant ahora) {
         return bloqueadoHasta != null && ahora.isBefore(bloqueadoHasta);
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
     public String getCorreo() { return correo; }

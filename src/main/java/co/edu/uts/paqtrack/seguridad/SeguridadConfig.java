@@ -1,6 +1,13 @@
 package co.edu.uts.paqtrack.seguridad;
 
+import co.edu.uts.paqtrack.modelo.Usuario;
+import co.edu.uts.paqtrack.repositorio.UsuarioRepository;
+import co.edu.uts.paqtrack.util.Correos;
+import java.time.Instant;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.DisabledException;
@@ -17,7 +24,7 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 /**
  * HU-04 y HU-12. Las reglas de acceso viven en el servidor (REQ-PT-015 y REQ-PT-052):
- * ocultar una opcion del menu no basta (BR-PT-13). Los servicios vuelven a revisar el rol.
+ * ocultar una opcion del menu no basta (BR-PT-13). Los controladores vuelven a revisar el rol.
  */
 @Configuration
 @EnableWebSecurity
@@ -46,8 +53,23 @@ public class SeguridadConfig {
      * Revisa la contrasena antes que el bloqueo y el estado de la cuenta. Asi, con una
      * contrasena equivocada siempre se ve el mismo mensaje y no se revela si la cuenta existe.
      */
+    /** Carga el usuario desde PostgreSQL para Spring Security. El correo es el nombre de usuario. */
     @Bean
-    public DaoAuthenticationProvider authenticationProvider(UsuarioDetailsService detalles,
+    public UserDetailsService userDetailsService(UsuarioRepository usuarios) {
+        return correo -> {
+            Usuario u = usuarios.findByCorreo(Correos.normalizar(correo))
+                    .orElseThrow(() -> new UsernameNotFoundException("Correo no registrado"));
+            return User.withUsername(u.getCorreo())
+                    .password(u.getContrasenaHash())
+                    .roles(u.getRol().name())
+                    .disabled(!u.isActivo())
+                    .accountLocked(u.estaBloqueado(Instant.now()))
+                    .build();
+        };
+    }
+
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider(UserDetailsService detalles,
                                                             PasswordEncoder codificador) {
         DaoAuthenticationProvider proveedor = new DaoAuthenticationProvider();
         proveedor.setUserDetailsService(detalles);
@@ -82,7 +104,8 @@ public class SeguridadConfig {
                                            SessionRegistry sessionRegistry) throws Exception {
         http
             .authorizeHttpRequests(acceso -> acceso
-                .requestMatchers("/login", "/recuperar", "/restablecer", "/acceso-denegado", "/error").permitAll()
+                // Pagina de aterrizaje publica (CR-002), inicio de sesion y recuperacion de contrasena
+                .requestMatchers("/", "/login", "/recuperar", "/restablecer", "/acceso-denegado", "/error").permitAll()
                 // REQ-PT-028, REQ-PT-040 y REQ-PT-058: la app solo usa GET y POST; nadie edita ni borra por API.
                 .requestMatchers(HttpMethod.PUT).denyAll()
                 .requestMatchers(HttpMethod.PATCH).denyAll()

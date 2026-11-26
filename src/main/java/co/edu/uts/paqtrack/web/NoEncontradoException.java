@@ -1,4 +1,4 @@
-package co.edu.uts.paqtrack.servicio;
+package co.edu.uts.paqtrack.web;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;

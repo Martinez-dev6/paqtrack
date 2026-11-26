@@ -85,6 +85,19 @@ while (i < lineas.length) {
     html.push('</ul>');
     continue;
   }
+  if (/^\d+\. /.test(l)) {
+    cerrarParrafo();
+    html.push('<ol>');
+    while (i < lineas.length && /^\d+\. /.test(lineas[i])) {
+      let item = lineas[i].replace(/^\d+\. /, '');
+      i++;
+      // Lineas siguientes con sangria pertenecen al mismo punto.
+      while (i < lineas.length && /^ {2,}\S/.test(lineas[i])) { item += ' ' + lineas[i].trim(); i++; }
+      html.push(`<li>${inline(item)}</li>`);
+    }
+    html.push('</ol>');
+    continue;
+  }
   if (!l.trim()) { cerrarParrafo(); i++; continue; }
   parrafo.push(l.trim());
   i++;

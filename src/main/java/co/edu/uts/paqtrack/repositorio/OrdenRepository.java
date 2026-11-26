@@ -4,9 +4,9 @@ import co.edu.uts.paqtrack.modelo.EstadoOrden;
 import co.edu.uts.paqtrack.modelo.Orden;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface OrdenRepository extends MongoRepository<Orden, String> {
+public interface OrdenRepository extends JpaRepository<Orden, Long> {
 
     Optional<Orden> findByCodigo(String codigo);
 

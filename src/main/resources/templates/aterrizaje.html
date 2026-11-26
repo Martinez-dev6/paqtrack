@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PaqTrack · Trazabilidad de envíos y paquetes</title>
+    <meta name="description" content="PaqTrack registra, ubica y entrega cada paquete con su historial completo.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root { --pt-azul: #0f2a4a; --pt-azul-2: #1d4e89; --pt-acento: #f5a524; }
+        body { background: #f6f8fb; }
+        .pt-hero { background: linear-gradient(135deg, var(--pt-azul) 0%, var(--pt-azul-2) 100%); color: #fff; }
+        .pt-hero .lead { color: rgba(255, 255, 255, .85); }
+        .pt-acento { color: var(--pt-acento); }
+        .btn-acento { background: var(--pt-acento); border-color: var(--pt-acento); color: #1b1b1b; font-weight: 600; }
+        .btn-acento:hover { background: #e0941a; border-color: #e0941a; color: #1b1b1b; }
+        .pt-paso { width: 3rem; height: 3rem; border-radius: 50%; display: inline-flex; align-items: center;
+                   justify-content: center; font-size: 1.35rem; background: #e8f0fb; color: var(--pt-azul-2); }
+        .pt-flecha { color: #9aa9bd; font-size: 1.5rem; }
+        .pt-tarjeta { border: 0; border-radius: .9rem; box-shadow: 0 2px 10px rgba(15, 42, 74, .08); }
+        .pt-icono { font-size: 1.8rem; color: var(--pt-azul-2); }
+        .pt-rol { background: #fff; border: 1px solid #e3e8f0; border-radius: .6rem; padding: .7rem .9rem; height: 100%; }
+        .pt-estado { font-family: Consolas, monospace; font-size: .8rem; }
+        footer { background: var(--pt-azul); color: rgba(255, 255, 255, .8); }
+    </style>
+</head>
+<body>
+<!-- REQ-PT-029: franja del entorno de pruebas -->
+<div th:if="${entornoPruebas}" class="bg-warning text-dark text-center small fw-semibold py-1">
+    Entorno de pruebas: datos ficticios
+</div>
+
+<!-- CR-002: pagina de aterrizaje publica -->
+<nav class="navbar navbar-dark" style="background: var(--pt-azul);">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><i class="bi bi-box-seam pt-acento me-1"></i>PaqTrack</a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/login}" class="btn btn-acento btn-sm" sec:authorize="!isAuthenticated()">Iniciar sesión</a>
+            <a th:href="@{/inicio}" class="btn btn-acento btn-sm" sec:authorize="isAuthenticated()">Ir a mi panel</a>
+        </div>
+    </div>
+</nav>
+
+<header class="pt-hero">
+    <div class="container py-5">
+        <div class="row align-items-center g-4 py-lg-4">
+            <div class="col-lg-7">
+                <p class="text-uppercase small fw-semibold pt-acento mb-2">Trazabilidad de envíos y paquetes</p>
+                <h1 class="display-5 fw-bold mb-3">Que ningún paquete pierda su rastro.</h1>
+                <p class="lead mb-4">PaqTrack registra cada paquete en el mostrador, lo ubica en bodega, controla
+                    cada traslado y lo entrega con su historial completo. Cada persona solo hace lo que su rol autoriza.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/login}" class="btn btn-acento btn-lg" sec:authorize="!isAuthenticated()">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar sesión</a>
+                    <a th:href="@{/inicio}" class="btn btn-acento btn-lg" sec:authorize="isAuthenticated()">
+                        <i class="bi bi-speedometer2 me-1"></i>Ir a mi panel</a>
+                    <a href="#como-funciona" class="btn btn-outline-light btn-lg">Cómo funciona</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card pt-tarjeta text-dark">
+                    <div class="card-body">
+                        <p class="small text-muted mb-2"><i class="bi bi-search me-1"></i>Ejemplo de seguimiento</p>
+                        <p class="fw-bold mb-3">ORD-2026-0004-PQ-001 <span class="badge text-bg-success ms-1">ENTREGADO</span></p>
+                        <ul class="list-unstyled small mb-0">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Registrado en el mostrador</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Recibido en BOD-001 · Bodega Central</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Trasladado a BOD-002 · Bodega Norte</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Despachado a ruta</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Entregado a su destinatario</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Como funciona: la maquina de estados del paquete -->
+    <section id="como-funciona" class="container py-5">
+        <h2 class="h3 fw-bold text-center mb-2">Cómo funciona</h2>
+        <p class="text-center text-muted mb-4">Un paquete solo avanza por los pasos permitidos. Cualquier movimiento
+            incoherente se rechaza y queda registrado.</p>
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 text-center">
+            <div><span class="pt-paso"><i class="bi bi-pencil-square"></i></span>
+                <div class="pt-estado mt-2">REGISTRADO</div><div class="small text-muted">Mostrador</div></div>
+            <i class="bi bi-arrow-right pt-flecha"></i>
+            <div><span class="pt-paso"><i class="bi bi-building"></i></span>
+                <div class="pt-estado mt-2">EN_BODEGA</div><div class="small text-muted">Recepción y almacenamiento</div></div>
+            <i class="bi bi-arrow-left-right pt-flecha"></i>
+            <div><span class="pt-paso"><i class="bi bi-truck"></i></span>
+                <div class="pt-estado mt-2">EN_TRASLADO</div><div class="small text-muted">Entre bodegas</div></div>
+            <i class="bi bi-arrow-right pt-flecha"></i>
+            <div><span class="pt-paso"><i class="bi bi-signpost-split"></i></span>
+                <div class="pt-estado mt-2">EN_RUTA</div><div class="small text-muted">Con el mensajero</div></div>
+            <i class="bi bi-arrow-right pt-flecha"></i>
+            <div><span class="pt-paso"><i class="bi bi-house-check"></i></span>
+                <div class="pt-estado mt-2">ENTREGADO</div><div class="small text-muted">Al destinatario</div></div>
+        </div>
+    </section>
+
+    <!-- Funciones -->
+    <section class="bg-white border-top border-bottom">
+        <div class="container py-5">
+            <h2 class="h3 fw-bold text-center mb-4">Qué puedes hacer</h2>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card pt-tarjeta h-100"><div class="card-body">
+                        <i class="bi bi-receipt pt-icono"></i>
+                        <h3 class="h6 fw-bold mt-2">Órdenes y paquetes</h3>
+                        <p class="small text-muted mb-0">Registra órdenes de envío con remitente y destinatario, y sus
+                            paquetes con código único, peso y valor declarado.</p>
+                    </div></div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card pt-tarjeta h-100"><div class="card-body">
+                        <i class="bi bi-buildings pt-icono"></i>
+                        <h3 class="h6 fw-bold mt-2">Bodegas</h3>
+                        <p class="small text-muted mb-0">Administra bodegas y puntos de atención por ciudad. Se
+                            desactivan, nunca se borran, y no se cierran con paquetes adentro.</p>
+                    </div></div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card pt-tarjeta h-100"><div class="card-body">
+                        <i class="bi bi-shield-check pt-icono"></i>
+                        <h3 class="h6 fw-bold mt-2">Movimientos controlados</h3>
+                        <p class="small text-muted mb-0">Recepción, almacenamiento, traslado, despacho y entrega, cada
+                            uno solo por el rol autorizado y solo desde el estado correcto.</p>
+                    </div></div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card pt-tarjeta h-100"><div class="card-body">
+                        <i class="bi bi-clock-history pt-icono"></i>
+                        <h3 class="h6 fw-bold mt-2">Historial y rastreo</h3>
+                        <p class="small text-muted mb-0">Rastrea un paquete por su código y consulta su historial
+                            cronológico: quién lo movió, desde dónde, hacia dónde y cuándo.</p>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roles -->
+    <section class="container py-5">
+        <h2 class="h3 fw-bold text-center mb-2">Un rol para cada función</h2>
+        <p class="text-center text-muted mb-4">Cada usuario ve solo las opciones de su rol, y el servidor bloquea
+            cualquier acción que su rol no autoriza.</p>
+        <div class="row g-3">
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-person-gear me-2 pt-icono fs-5"></i><b>Administrador</b>
+                <div class="small text-muted">Usuarios, roles, órdenes y bodegas</div></div></div>
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-headset me-2 pt-icono fs-5"></i><b>Asesor de servicio</b>
+                <div class="small text-muted">Crea órdenes y registra paquetes</div></div></div>
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-clipboard-check me-2 pt-icono fs-5"></i><b>Jefe de operaciones</b>
+                <div class="small text-muted">Cambia el estado de las órdenes</div></div></div>
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-inboxes me-2 pt-icono fs-5"></i><b>Recepcionista</b>
+                <div class="small text-muted">Registra paquetes en el mostrador</div></div></div>
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-box-seam me-2 pt-icono fs-5"></i><b>Operador de bodega</b>
+                <div class="small text-muted">Recibe, almacena, traslada y despacha</div></div></div>
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-map me-2 pt-icono fs-5"></i><b>Coordinador de rutas</b>
+                <div class="small text-muted">Consulta y organiza las rutas</div></div></div>
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-bicycle me-2 pt-icono fs-5"></i><b>Mensajero</b>
+                <div class="small text-muted">Registra la entrega al destinatario</div></div></div>
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-search me-2 pt-icono fs-5"></i><b>Auditor</b>
+                <div class="small text-muted">Consulta todo, sin modificar nada</div></div></div>
+            <div class="col-sm-6 col-lg-4"><div class="pt-rol"><i class="bi bi-graph-up me-2 pt-icono fs-5"></i><b>Consultor</b>
+                <div class="small text-muted">Resumen sin datos personales</div></div></div>
+        </div>
+        <div class="text-center mt-5">
+            <a th:href="@{/login}" class="btn btn-primary btn-lg px-4" sec:authorize="!isAuthenticated()">Iniciar sesión</a>
+            <a th:href="@{/inicio}" class="btn btn-primary btn-lg px-4" sec:authorize="isAuthenticated()">Ir a mi panel</a>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container py-4 small d-flex flex-column flex-md-row justify-content-between gap-2">
+        <div><b class="text-white">PaqTrack</b> · Proyecto académico de la Universitaria Tecnológica de Santander (UTS)</div>
+        <div>Datos ficticios, conforme a la Ley 1581 de 2012</div>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,65 +1,114 @@
 package co.edu.uts.paqtrack.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.Version;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 /** Paquete de una orden (HU-07). Su estado y ubicacion cambian con los movimientos (HU-11 y HU-12). */
-@Document(collection = "paquetes")
+@Entity
+@Table(name = "paquetes")
 public class Paquete {
 
     public static final String UBICACION_INICIAL = "Mostrador";
 
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     /** REQ-PT-053: control de concurrencia optimista; cambia con cada movimiento. */
     @Version
     private Long version;
+
     /** Formato {codigo de la orden}-PQ-NNN (SUP-06). */
-    @Indexed(unique = true)
+    @Column(nullable = false, unique = true, length = 30)
     private String codigo;
-    @Indexed
-    private String ordenCodigo;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "orden_id", nullable = false)
+    private Orden orden;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
     private TipoPaquete tipo;
+
+    @Column(nullable = false, length = 300)
     private String descripcion;
+
+    @Column(name = "peso_kg", nullable = false, precision = 4, scale = 2)
     private BigDecimal pesoKg;
+
+    @Column(name = "valor_declarado", nullable = false)
     private Long valorDeclarado;
+
+    @Column(name = "fecha_recepcion", nullable = false)
     private LocalDateTime fechaRecepcion;
+
+    @Column(name = "registrado_por", nullable = false, length = 150)
     private String registradoPor;
+
+    @Column(name = "registrado_por_nombre", nullable = false, length = 100)
     private String registradoPorNombre;
+
+    @Column(name = "registrado_en", nullable = false)
     private Instant registradoEn;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private EstadoPaquete estado = EstadoPaquete.REGISTRADO;
+
     /** Bodega donde esta (EN_BODEGA) o de donde salio (EN_TRASLADO, EN_RUTA). */
-    @Indexed
+    @Column(name = "bodega_codigo", length = 10)
     private String bodegaCodigo;
+
     /** Ubicacion dentro de la bodega, por ejemplo "Estante A-03". */
+    @Column(name = "ubicacion_interna", length = 40)
     private String ubicacionInterna;
+
     /** Solo EN_TRASLADO: bodega hacia la que va. */
-    @Indexed
+    @Column(name = "bodega_destino_codigo", length = 10)
     private String bodegaDestinoCodigo;
+
     /** Texto que se muestra como "Ubicacion actual". */
+    @Column(nullable = false, length = 200)
     private String ubicacion = UBICACION_INICIAL;
+
     /** Nombre de quien recibio la entrega (HU-12). */
+    @Column(name = "recibido_por", length = 100)
     private String recibidoPor;
+
     /** Se llena en el Sprint 3; mientras tanto se muestra "Pendiente" (REQ-PT-026). */
+    @Column(name = "prueba_entrega", length = 300)
     private String pruebaEntrega;
 
     public boolean isFragil() {
         return tipo == TipoPaquete.FRAGIL;
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    /** Codigo de la orden, para las vistas y el historial. */
+    public String getOrdenCodigo() {
+        return orden == null ? null : orden.getCodigo();
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public Long getVersion() { return version; }
     public void setVersion(Long version) { this.version = version; }
     public String getCodigo() { return codigo; }
     public void setCodigo(String codigo) { this.codigo = codigo; }
-    public String getOrdenCodigo() { return ordenCodigo; }
-    public void setOrdenCodigo(String ordenCodigo) { this.ordenCodigo = ordenCodigo; }
+    public Orden getOrden() { return orden; }
+    public void setOrden(Orden orden) { this.orden = orden; }
     public TipoPaquete getTipo() { return tipo; }
     public void setTipo(TipoPaquete tipo) { this.tipo = tipo; }
     public String getDescripcion() { return descripcion; }

@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | ID | SPEC-PT-S2 |
-| Versión | 1.0 |
+| Versión | 1.1 (ajustes tras la Sprint Review: PostgreSQL, JPA, sin capa de servicios y página de aterrizaje) |
 | Estado | Aprobada en la Puerta 1 (25 de noviembre de 2026) |
 | Autor | José Francisco Martínez Aguilar |
 | Fecha | 25 de noviembre de 2026 |
@@ -599,7 +599,7 @@ Aplican a todas las historias del Sprint 2 y se revisan en la Definition of Done
 | --- | --- | --- |
 | REQ-PT-061 | Ubicuo | El sistema deberá registrar en la auditoría el usuario, el rol, la acción, el objeto, el resultado (éxito o rechazo con su motivo) y la fecha-hora UTC de cada cambio de estado de orden, cada registro, desactivación o activación de bodega y cada movimiento de paquete, aceptado o rechazado. |
 | NFR-PT-003 | Ubicuo | El sistema deberá cargar la ficha de un paquete con 50 movimientos en su historial en menos de 2 segundos, medido con las herramientas de red del navegador. |
-| NFR-PT-004 | Ubicuo | La máquina de estados del paquete deberá estar en una clase de dominio sin dependencias de Spring ni de MongoDB, con una prueba automatizada por cada fila permitida y por cada rechazo de AC-050.1. |
+| NFR-PT-004 | Ubicuo | La máquina de estados del paquete deberá estar en una clase de dominio sin dependencias de Spring ni de la base de datos, con una prueba automatizada por cada fila permitida y por cada rechazo de AC-050.1. |
 
 ```gherkin
 Scenario: AC-061.1 Auditoría de un movimiento rechazado
@@ -614,19 +614,72 @@ Scenario: AC-NFR-003.1 Tiempo de la ficha con historial largo
 
 Scenario: AC-NFR-004.1 Regla probada sin base de datos
   Given la clase de dominio de la máquina de estados
-  When se ejecutan sus pruebas JUnit sin MongoDB en marcha
+  When se ejecutan sus pruebas JUnit sin ninguna base de datos en marcha
   Then todas las pruebas pasan
+```
+
+# Ajustes tras la Sprint Review
+
+En la revisión del Sprint 2 el Product Owner (docente) pidió cuatro cambios. Siguiendo la regla de SDD «si cambia el comportamiento, primero cambia la spec», se registran aquí antes de aplicarlos. El comportamiento de HU-01 a HU-13 no cambia: los mismos criterios de aceptación siguen vigentes y se volvieron a probar.
+
+## Decisiones técnicas
+
+| ID | Decisión | Motivo | Consecuencia |
+| --- | --- | --- | --- |
+| ADR-01 | La base de datos pasa de MongoDB a **PostgreSQL**. | Indicación del PO: la base debe ser MySQL o PostgreSQL. Se eligió PostgreSQL porque ya estaba instalado en el equipo de desarrollo. | Las colecciones pasan a ser tablas relacionadas: una orden tiene muchos paquetes y un paquete tiene muchos movimientos. |
+| ADR-02 | El acceso a datos usa **Spring Data JPA**: entidades con `@Entity` y repositorios que extienden `JpaRepository`. | Indicación del PO: usar repositorios JPA. | Hibernate crea las tablas a partir de las entidades. El historial y la auditoría son entidades inmutables (`@Immutable`) que rechazan la edición y el borrado. |
+| ADR-03 | **No hay capa de servicios** (`@Service`): los controladores usan directamente los repositorios JPA. | Indicación del PO. | Las reglas de negocio puras (`ReglasMovimiento`, `ReglasOrden`, `PoliticaContrasena`) quedan como clases Java sin anotaciones de Spring, para seguir probándolas con JUnit (NFR-PT-004). |
+| ADR-04 | La interfaz sigue siendo de **páginas web con Thymeleaf** (`@Controller`); no hay API REST (`@RestController`). | Indicación del PO. | Sin cambios: ya cumplía. |
+
+## CR-002 · Página de Aterrizaje
+
+**Historia.** Como visitante, quiero ver una página de presentación de PaqTrack antes de iniciar sesión, para entender qué hace el sistema y entrar desde allí.
+
+Prioridad: Must · Hace: José Francisco · Valida: Julián Barney Jaimes Rincón (PO)
+
+**Reglas de negocio**
+
+- BR-PT-50. La página de aterrizaje es pública: no exige iniciar sesión y no muestra datos de órdenes, paquetes ni personas.
+- BR-PT-51. Después de iniciar sesión, cada usuario llega a su panel de inicio (HU-04), no a la página de aterrizaje.
+
+**Requisitos EARS**
+
+| ID | Patrón | Requisito |
+| --- | --- | --- |
+| REQ-PT-062 | Evento | Cuando un visitante abre la dirección principal del sistema, el sistema deberá mostrar la página de aterrizaje con el propósito de PaqTrack, el recorrido de estados del paquete, sus funciones, los 9 roles y un botón «Iniciar sesión». |
+| REQ-PT-063 | Estado | Mientras el usuario tenga la sesión iniciada, el sistema deberá cambiar en la página de aterrizaje el botón «Iniciar sesión» por «Ir a mi panel». |
+| REQ-PT-064 | No deseado | Si un visitante sin sesión pide el panel de inicio o cualquier función interna, entonces el sistema deberá llevarlo a la pantalla de inicio de sesión. |
+
+**Criterios de aceptación**
+
+```gherkin
+Scenario: AC-062.1 Página pública
+  Given un visitante sin sesión iniciada
+  When abre la dirección principal de PaqTrack
+  Then ve la página de aterrizaje con el texto "Que ningún paquete pierda su rastro"
+  And ve el botón "Iniciar sesión"
+
+Scenario: AC-063.1 Usuario con sesión
+  Given un Mensajero con sesión iniciada
+  When abre la dirección principal de PaqTrack
+  Then ve el botón "Ir a mi panel" en lugar de "Iniciar sesión"
+
+Scenario: AC-064.1 Panel protegido
+  Given un visitante sin sesión iniciada
+  When escribe la dirección del panel de inicio
+  Then el sistema lo lleva a la pantalla de inicio de sesión
 ```
 
 # Matriz de Trazabilidad del Sprint 2
 
-Las 5 historias quedan cubiertas por 32 requisitos EARS, 2 no funcionales y 44 escenarios. La columna Prueba indica las clases JUnit (cada método lleva el AC en su nombre, por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`) y lo que se verificó a mano en la aplicación con MongoDB. Resultado: 108 pruebas automatizadas, 0 fallas.
+Las 5 historias y el cambio CR-002 quedan cubiertos por 35 requisitos EARS, 2 no funcionales y 47 escenarios. La columna Prueba indica las clases JUnit (cada método lleva el AC en su nombre, por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`) y lo que se verificó a mano en la aplicación con PostgreSQL. `FlujoPaqueteIntegracionTest` recorre el flujo completo con los controladores y los repositorios JPA reales sobre una base H2 en memoria. Resultado: 94 pruebas automatizadas, 0 fallas.
 
 | HU | Requisitos | Criterios de aceptación | Prueba |
 | --- | --- | --- | --- |
-| HU-09 | REQ-PT-030 a REQ-PT-033 | AC-030.1, AC-030.2, AC-031.1, AC-032.1, AC-033.1, AC-033.2, AC-033.3 | `ReglasOrdenTest`, `OrdenServiceTest`, `SeguridadWebTest` (AC-030.1, AC-030.2), `ReglasMovimientoTest.ac033_2`; manual: AC-033.3 |
-| HU-10 | REQ-PT-034 a REQ-PT-040 | AC-034.1, AC-035.1, AC-035.2, AC-036.1, AC-037.1, AC-037.2, AC-038.1, AC-038.2, AC-039.1, AC-040.1 | `BodegaServiceTest`, `SeguridadWebTest` (AC-035.2, AC-040.1); manual: AC-034.1, AC-037.1, AC-037.2, AC-038.1 |
-| HU-11 | REQ-PT-041 a REQ-PT-043 | AC-041.1, AC-041.2, AC-042.1, AC-043.1 | `ReglasMovimientoTest`, `MovimientoServiceTest.ac041_1`, `SeguridadWebTest.ac041_2` |
-| HU-12 | REQ-PT-044 a REQ-PT-055 | AC-044.1, AC-045.1, AC-045.2, AC-046.1, AC-047.1, AC-048.1, AC-049.1, AC-050.1, AC-051.1, AC-052.1, AC-053.1, AC-054.1, AC-054.2, AC-055.1 | `ReglasMovimientoTest`, `MovimientoServiceTest`, `SeguridadWebTest` (AC-052.1); manual: AC-055.1 |
-| HU-13 | REQ-PT-056 a REQ-PT-060 | AC-056.1, AC-057.1, AC-058.1, AC-059.1, AC-059.2, AC-060.1 | `MovimientoRepositoryTest` y `SeguridadWebTest` (AC-058.1, AC-059.2); manual: AC-056.1, AC-057.1, AC-059.1, AC-060.1 |
-| Transversal | REQ-PT-061, NFR-PT-003, NFR-PT-004 | AC-061.1, AC-NFR-003.1, AC-NFR-004.1 | `MovimientoServiceTest.ac061_1`; `ReglasMovimientoTest` y `ReglasOrdenTest` corren sin MongoDB (AC-NFR-004.1); manual: AC-NFR-003.1 |
+| HU-09 | REQ-PT-030 a REQ-PT-033 | AC-030.1, AC-030.2, AC-031.1, AC-032.1, AC-033.1, AC-033.2, AC-033.3 | `ReglasOrdenTest`, `FlujoPaqueteIntegracionTest` (AC-030.1, AC-031.1, AC-032.1), `SeguridadWebTest` (AC-030.1, AC-030.2), `ReglasMovimientoTest.ac033_2`; manual: AC-033.3 |
+| HU-10 | REQ-PT-034 a REQ-PT-040 | AC-034.1, AC-035.1, AC-035.2, AC-036.1, AC-037.1, AC-037.2, AC-038.1, AC-038.2, AC-039.1, AC-040.1 | `FlujoPaqueteIntegracionTest` (AC-035.1, AC-036.1, AC-037.2, AC-039.1, AC-040.1), `SeguridadWebTest` (AC-035.2, AC-040.1); manual: AC-034.1, AC-037.1, AC-038.1, AC-038.2 |
+| HU-11 | REQ-PT-041 a REQ-PT-043 | AC-041.1, AC-041.2, AC-042.1, AC-043.1 | `ReglasMovimientoTest`, `FlujoPaqueteIntegracionTest` (AC-041.1, AC-042.1, AC-043.1), `SeguridadWebTest.ac041_2` |
+| HU-12 | REQ-PT-044 a REQ-PT-055 | AC-044.1, AC-045.1, AC-045.2, AC-046.1, AC-047.1, AC-048.1, AC-049.1, AC-050.1, AC-051.1, AC-052.1, AC-053.1, AC-054.1, AC-054.2, AC-055.1 | `ReglasMovimientoTest`, `FlujoPaqueteIntegracionTest` (flujo completo, AC-050.1, AC-053.1, AC-054.1, AC-054.2, AC-055.1), `SeguridadWebTest` (AC-052.1) |
+| HU-13 | REQ-PT-056 a REQ-PT-060 | AC-056.1, AC-057.1, AC-058.1, AC-059.1, AC-059.2, AC-060.1 | `FlujoPaqueteIntegracionTest` (AC-056.1, AC-057.1, AC-058.1, AC-059.1), `SeguridadWebTest` (AC-058.1, AC-059.2); manual: AC-060.1 |
+| CR-002 | REQ-PT-062 a REQ-PT-064 | AC-062.1, AC-063.1, AC-064.1 | `FlujoPaqueteIntegracionTest.cr002_...`, `SeguridadWebTest.cr002_...`; manual: AC-063.1 |
+| Transversal | REQ-PT-061, NFR-PT-003, NFR-PT-004 | AC-061.1, AC-NFR-003.1, AC-NFR-004.1 | `FlujoPaqueteIntegracionTest.ac050_1` (AC-061.1); `ReglasMovimientoTest` y `ReglasOrdenTest` corren sin base de datos (AC-NFR-004.1); manual: AC-NFR-003.1 |

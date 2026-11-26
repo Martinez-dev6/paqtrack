@@ -9,7 +9,7 @@
         <h1 class="h4" th:text="${status == 404} ? 'No encontrado' : 'Ocurrió un error'">Error</h1>
         <p class="mb-0" th:text="${status == 404} ? 'La orden, el paquete o la bodega que buscas no existe.' : 'Intenta de nuevo.'">Detalle</p>
     </div>
-    <a th:href="@{/}" class="btn btn-secondary">Volver al inicio</a>
+    <a th:href="@{/inicio}" class="btn btn-secondary">Volver al inicio</a>
 </main>
 <script th:replace="~{fragmentos :: scripts}"></script>
 </body>

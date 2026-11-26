@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class ReglasMovimientoTest {
 
-    /** Arma una solicitud con datos validos para el movimiento, como lo haria el servicio. */
+    /** Arma una solicitud con datos validos para el movimiento, como lo haria el controlador. */
     private static SolicitudMovimiento valida(EstadoPaquete estado, TipoMovimiento tipo, Rol rol) {
         return SolicitudMovimiento.de(tipo, rol, estado)
                 .ordenEn(EstadoOrden.EN_PROCESO)

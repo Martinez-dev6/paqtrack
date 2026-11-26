@@ -1,6 +1,6 @@
 package co.edu.uts.paqtrack.seguridad;
 
-import co.edu.uts.paqtrack.servicio.AuditoriaService;
+import co.edu.uts.paqtrack.repositorio.AuditoriaRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,9 +13,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class ManejadorAccesoDenegado implements AccessDeniedHandler {
 
-    private final AuditoriaService auditoria;
+    private final AuditoriaRepository auditoria;
 
-    public ManejadorAccesoDenegado(AuditoriaService auditoria) {
+    public ManejadorAccesoDenegado(AuditoriaRepository auditoria) {
         this.auditoria = auditoria;
     }
 

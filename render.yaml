@@ -1,0 +1,41 @@
+# Blueprint de Render: crea la base PostgreSQL y el servicio web de PaqTrack con un solo clic.
+# Guia paso a paso: docs/entregas/Guia_Despliegue_Render.md
+databases:
+  - name: paqtrack-db
+    plan: free
+    databaseName: paqtrack
+    user: paqtrack
+
+services:
+  - type: web
+    name: paqtrack
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: paqtrack-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: paqtrack-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: paqtrack-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: paqtrack-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: paqtrack-db
+          property: password
+      # Muestra la franja "Entorno de pruebas" y crea los usuarios de prueba la primera vez.
+      - key: ENTORNO_PRUEBAS
+        value: "true"
+      # Cambiala por la direccion que te asigne Render (por ejemplo https://paqtrack-xxxx.onrender.com).
+      - key: URL_BASE
+        value: https://paqtrack.onrender.com

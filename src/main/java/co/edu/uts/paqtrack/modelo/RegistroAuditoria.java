@@ -1,25 +1,55 @@
 package co.edu.uts.paqtrack.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PreRemove;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 import java.time.Instant;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
+import org.hibernate.annotations.Immutable;
 
-/** REQ-PT-027. Solo se insertan registros; la aplicacion no ofrece editar ni borrar (REQ-PT-028). */
-@Document(collection = "auditoria")
+/**
+ * REQ-PT-027. Solo se insertan registros: la entidad es inmutable y cualquier intento de
+ * modificarla o borrarla desde la aplicacion se rechaza (REQ-PT-028).
+ */
+@Entity
+@Immutable
+@Table(name = "auditoria")
 public class RegistroAuditoria {
 
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 150)
     private String usuario;
+
+    @Column(nullable = false, length = 30)
     private String rol;
+
+    @Column(nullable = false, length = 100)
     private String accion;
+
+    @Column(length = 300)
     private String objeto;
+
+    @Column(nullable = false, length = 300)
     private String resultado;
+
     /** Se guarda en UTC. */
+    @Column(name = "fecha_hora", nullable = false)
     private Instant fechaHora;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    @PreUpdate
+    @PreRemove
+    void impedirCambios() {
+        throw new IllegalStateException("La auditoría no se puede editar ni borrar");
+    }
+
+    public Long getId() { return id; }
     public String getUsuario() { return usuario; }
     public void setUsuario(String usuario) { this.usuario = usuario; }
     public String getRol() { return rol; }

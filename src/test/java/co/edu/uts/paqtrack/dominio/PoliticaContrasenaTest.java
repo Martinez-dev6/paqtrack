@@ -1,4 +1,4 @@
-package co.edu.uts.paqtrack.servicio;
+package co.edu.uts.paqtrack.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

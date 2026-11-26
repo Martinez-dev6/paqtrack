@@ -50,7 +50,9 @@ try {
             $tbl.Rows.AllowBreakAcrossPages = 0
             # La fila de encabezado se repite si la tabla continua en otra pagina.
             $tbl.Rows.Item(1).HeadingFormat = -1
-            if ($filas -le 12) {
+            # Solo las tablas cortas (poco texto) van enteras; las altas empiezan bajo su titulo y
+            # continuan en la pagina siguiente con el encabezado repetido.
+            if ($filas -le 12 -and $tbl.Range.Text.Length -lt 1300) {
                 for ($i = 1; $i -lt $filas; $i++) {
                     $tbl.Rows.Item($i).Range.ParagraphFormat.KeepWithNext = -1
                 }

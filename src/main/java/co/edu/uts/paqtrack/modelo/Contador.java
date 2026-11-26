@@ -1,18 +1,30 @@
 package co.edu.uts.paqtrack.modelo;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
-/** Consecutivos atomicos para los codigos de ordenes, paquetes y bodegas. */
-@Document(collection = "contadores")
+/** Consecutivos de los codigos de ordenes, paquetes y bodegas (por ejemplo "orden-2026" -> 7). */
+@Entity
+@Table(name = "contadores")
 public class Contador {
 
     @Id
+    @Column(length = 80)
     private String id;
+
+    @Column(nullable = false)
     private long valor;
 
+    protected Contador() {
+    }
+
+    public Contador(String id) {
+        this.id = id;
+    }
+
     public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
     public long getValor() { return valor; }
     public void setValor(long valor) { this.valor = valor; }
 }

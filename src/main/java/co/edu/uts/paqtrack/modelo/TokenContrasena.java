@@ -1,26 +1,40 @@
 package co.edu.uts.paqtrack.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
 import java.time.Instant;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 /** Enlace de un solo uso para definir o recuperar la contrasena (HU-02, HU-03). */
-@Document(collection = "tokens_contrasena")
+@Entity
+@Table(name = "tokens_contrasena", indexes = @Index(name = "ix_token_correo", columnList = "correo"))
 public class TokenContrasena {
 
     @Id
-    private String id;
-    @Indexed(unique = true)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 40)
     private String token;
-    @Indexed
+
+    @Column(nullable = false, length = 150)
     private String correo;
+
+    @Column(name = "creado_en", nullable = false)
     private Instant creadoEn;
+
+    @Column(name = "expira_en", nullable = false)
     private Instant expiraEn;
+
+    @Column(nullable = false)
     private boolean usado;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getToken() { return token; }
     public void setToken(String token) { this.token = token; }
     public String getCorreo() { return correo; }

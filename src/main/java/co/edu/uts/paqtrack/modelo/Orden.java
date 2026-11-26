@@ -1,37 +1,82 @@
 package co.edu.uts.paqtrack.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
 import java.time.Instant;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Orden de envio (HU-05). Su estado cambia en HU-09. */
-@Document(collection = "ordenes")
+/** Orden de envio (HU-05). Su estado cambia en HU-09. Una orden tiene muchos paquetes. */
+@Entity
+@Table(name = "ordenes")
 public class Orden {
 
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     /** Formato ORD-AAAA-NNNN (SUP-05). */
-    @Indexed(unique = true)
+    @Column(nullable = false, unique = true, length = 20)
     private String codigo;
+
+    @Column(name = "remitente_nombre", nullable = false, length = 100)
     private String remitenteNombre;
+
+    @Column(name = "remitente_telefono", nullable = false, length = 10)
     private String remitenteTelefono;
+
+    @Column(name = "destinatario_nombre", nullable = false, length = 100)
     private String destinatarioNombre;
+
+    @Column(name = "destinatario_direccion", nullable = false, length = 150)
     private String destinatarioDireccion;
+
+    @Column(name = "destinatario_ciudad", nullable = false, length = 60)
     private String destinatarioCiudad;
+
+    @Column(name = "destinatario_telefono", nullable = false, length = 10)
     private String destinatarioTelefono;
+
+    @Column(length = 500)
     private String observaciones;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private EstadoOrden estado = EstadoOrden.ABIERTA;
+
+    @Column(name = "creado_por", nullable = false, length = 150)
     private String creadoPor;
+
+    @Column(name = "creado_por_nombre", nullable = false, length = 100)
     private String creadoPorNombre;
+
+    @Column(name = "creado_en", nullable = false)
     private Instant creadoEn;
+
     /** REQ-PT-030: quien hizo el ultimo cambio de estado y cuando (UTC). */
+    @Column(name = "estado_cambiado_por", length = 150)
     private String estadoCambiadoPor;
+
+    @Column(name = "estado_cambiado_por_nombre", length = 100)
     private String estadoCambiadoPorNombre;
+
+    @Column(name = "estado_cambiado_en")
     private Instant estadoCambiadoEn;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    @OneToMany(mappedBy = "orden")
+    @OrderBy("codigo ASC")
+    private List<Paquete> paquetes = new ArrayList<>();
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
     public String getCodigo() { return codigo; }
     public void setCodigo(String codigo) { this.codigo = codigo; }
     public String getRemitenteNombre() { return remitenteNombre; }
@@ -62,4 +107,5 @@ public class Orden {
     public void setEstadoCambiadoPorNombre(String estadoCambiadoPorNombre) { this.estadoCambiadoPorNombre = estadoCambiadoPorNombre; }
     public Instant getEstadoCambiadoEn() { return estadoCambiadoEn; }
     public void setEstadoCambiadoEn(Instant estadoCambiadoEn) { this.estadoCambiadoEn = estadoCambiadoEn; }
+    public List<Paquete> getPaquetes() { return paquetes; }
 }

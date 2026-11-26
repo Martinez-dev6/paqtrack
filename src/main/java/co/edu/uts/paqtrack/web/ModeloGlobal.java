@@ -1,7 +1,8 @@
 package co.edu.uts.paqtrack.web;
 
 import co.edu.uts.paqtrack.modelo.Usuario;
-import co.edu.uts.paqtrack.servicio.UsuarioActual;
+import co.edu.uts.paqtrack.repositorio.UsuarioRepository;
+import co.edu.uts.paqtrack.util.Sesion;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -10,12 +11,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @ControllerAdvice
 public class ModeloGlobal {
 
-    private final UsuarioActual usuarioActual;
+    private final UsuarioRepository usuarios;
     private final boolean entornoPruebas;
 
-    public ModeloGlobal(UsuarioActual usuarioActual,
+    public ModeloGlobal(UsuarioRepository usuarios,
                         @Value("${paqtrack.entorno-pruebas:true}") boolean entornoPruebas) {
-        this.usuarioActual = usuarioActual;
+        this.usuarios = usuarios;
         this.entornoPruebas = entornoPruebas;
     }
 
@@ -26,6 +27,6 @@ public class ModeloGlobal {
 
     @ModelAttribute("usuarioActual")
     public Usuario usuarioActual() {
-        return usuarioActual.obtener().orElse(null);
+        return Sesion.correo().flatMap(usuarios::findByCorreo).orElse(null);
     }
 }

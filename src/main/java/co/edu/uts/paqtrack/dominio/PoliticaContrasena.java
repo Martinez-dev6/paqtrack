@@ -1,4 +1,4 @@
-package co.edu.uts.paqtrack.servicio;
+package co.edu.uts.paqtrack.dominio;
 
 import java.util.ArrayList;
 import java.util.List;

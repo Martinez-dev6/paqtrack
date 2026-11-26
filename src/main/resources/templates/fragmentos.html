@@ -20,7 +20,8 @@
 <!-- HU-04: cada rol ve solo sus opciones (REQ-PT-014) -->
 <nav th:fragment="menu" class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand fw-bold" th:href="@{/}">PaqTrack</a>
+        <a class="navbar-brand fw-bold" th:href="@{/inicio}" sec:authorize="isAuthenticated()">PaqTrack</a>
+        <a class="navbar-brand fw-bold" th:href="@{/}" sec:authorize="!isAuthenticated()">PaqTrack</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
                 aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
             <span class="navbar-toggler-icon"></span>
