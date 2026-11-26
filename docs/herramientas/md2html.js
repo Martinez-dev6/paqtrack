@@ -47,14 +47,22 @@ while (i < lineas.length) {
   if (l.startsWith('```{=openxml}')) { i++; while (!lineas[i].startsWith('```')) i++; i++; continue; }
   if (l.startsWith('```')) {
     cerrarParrafo();
-    const bloque = [];
+    // Un recuadro por escenario: asi cada uno queda entero en una pagina.
+    const escenarios = [];
     i++;
     while (!lineas[i].startsWith('```')) {
-      const texto = esc(lineas[i]).replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length)).replace(/^ /, '&nbsp;');
-      bloque.push(`<p class="g">${texto || '&nbsp;'}</p>`);
+      if (/^Scenario/.test(lineas[i]) || escenarios.length === 0) escenarios.push([]);
+      escenarios[escenarios.length - 1].push(lineas[i]);
       i++;
     }
-    html.push(`<table class="gherkin"><tr><td>${bloque.join('')}</td></tr></table>`);
+    escenarios.forEach(esc0 => {
+      while (esc0.length && !esc0[esc0.length - 1].trim()) esc0.pop();
+      const ps = esc0.map(linea => {
+        const texto = esc(linea).replace(/ {2,}/g, m => '&nbsp;'.repeat(m.length)).replace(/^ /, '&nbsp;');
+        return `<p class="g">${texto || '&nbsp;'}</p>`;
+      });
+      html.push(`<table class="gherkin"><tr><td>${ps.join('')}</td></tr></table>`);
+    });
     i++; continue;
   }
   if (l.startsWith('|')) {
@@ -99,6 +107,7 @@ th, td { border: 1px solid #000000; padding: 3pt 5pt; font-size: 10pt; vertical-
 th { background: #E7E6E6; font-weight: bold; text-align: left; }
 ul { margin: 0 0 8pt 0; }
 li { margin-bottom: 4pt; line-height: 140%; }
+table.gherkin { margin: 0 0 6pt 0; }
 table.gherkin td { background: #F7F7F7; border: 1px solid #A6A6A6; padding: 5pt 6pt; }
 p.c { margin: 0; line-height: 115%; font-size: 10pt; }
 p.g { font-family: Consolas; font-size: 8pt; margin: 0; line-height: 120%; }
