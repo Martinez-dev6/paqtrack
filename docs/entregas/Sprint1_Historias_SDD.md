@@ -24,7 +24,7 @@ PaqTrack es un prototipo web para la trazabilidad de envíos y paquetes de una e
 
 Cada requisito usa «deberá» y se puede probar; cada criterio es binario (cumple o no cumple) y cubre el camino feliz, los valores límite y los errores.
 
-**Tecnología.** Tras la revisión del Sprint 2, PaqTrack se implementa con Java 21, Spring Boot, Spring Data JPA y PostgreSQL. Las páginas se generan con Thymeleaf y los controladores web usan directamente los repositorios JPA, sin capa de servicios ni API REST. Las decisiones están registradas como ADR-01 a ADR-04 en el documento del Sprint 2, que también incluye la página de aterrizaje (CR-002).
+**Tecnología.** Tras la revisión del Sprint 2, PaqTrack se implementa con Java 21, Spring Boot, Spring Data JPA y PostgreSQL. Las páginas se generan con Thymeleaf y los controladores web usan directamente los repositorios JPA, sin capa de servicios ni API REST. Las decisiones están registradas como ADR-01 a ADR-05 en el documento del Sprint 2, que también incluye la página de aterrizaje (CR-002) y el consumo de la API externa API Colombia para las ciudades del destinatario (CR-003).
 
 ## Convención de Identificadores
 

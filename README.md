@@ -7,7 +7,7 @@
 ![Spring Data JPA](https://img.shields.io/badge/Spring%20Data-JPA-6DB33F?logo=spring&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql&logoColor=white)
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3-005F0F?logo=thymeleaf&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-97%20en%20verde-brightgreen)
+![Pruebas](https://img.shields.io/badge/pruebas-104%20en%20verde-brightgreen)
 ![Render](https://img.shields.io/badge/demo-Render-46E3B7?logo=render&logoColor=white)
 
 ## 🌐 Demo en vivo
@@ -37,7 +37,7 @@ Entra con cualquiera de estos usuarios (contraseña **`Envio#2026`**). Los datos
 
 ## ✨ Funcionalidades
 
-- **Órdenes de envío** con remitente y destinatario, código `ORD-AAAA-NNNN` y estados `ABIERTA → EN_PROCESO → CERRADA`. Una orden no se cierra mientras tenga paquetes sin entregar.
+- **Órdenes de envío** con remitente y destinatario (la ciudad se elige de los 1.123 municipios oficiales que entrega la API pública [API Colombia](https://api-colombia.com)), código `ORD-AAAA-NNNN` y estados `ABIERTA → EN_PROCESO → CERRADA`. Una orden no se cierra mientras tenga paquetes sin entregar.
 - **Paquetes** con código `{orden}-PQ-NNN`, tipo (sobre, caja o frágil), peso y valor declarado.
 - **Bodegas y puntos de atención** por ciudad: se desactivan pero nunca se borran, y no se cierran con paquetes adentro.
 - **Movimientos controlados** por una máquina de estados: recepción, almacenamiento, traslado, despacho y entrega. Cualquier movimiento incoherente se rechaza.
@@ -74,7 +74,7 @@ public static final List<Fila> TABLA = List.of(
 
 ## 🏗️ Arquitectura
 
-Aplicación web con **Spring MVC y Thymeleaf** (páginas generadas en el servidor, sin API REST). Los controladores usan directamente los **repositorios de Spring Data JPA**; las reglas de negocio están en clases de dominio puras.
+Aplicación web con **Spring MVC y Thymeleaf** (páginas generadas en el servidor, sin API REST propia). Consume una API externa, **API Colombia**, desde el servidor. Los controladores usan directamente los **repositorios de Spring Data JPA**; las reglas de negocio están en clases de dominio puras.
 
 ```mermaid
 flowchart LR
@@ -84,6 +84,7 @@ flowchart LR
     C --> D[Reglas de dominio<br/>ReglasMovimiento, ReglasOrden]
     C --> R[Repositorios<br/>JpaRepository]
     R --> DB[(PostgreSQL)]
+    C --> X[ApiColombia<br/>RestClient] -->|HTTPS| API[(API Colombia<br/>api-colombia.com)]
 ```
 
 **Modelo de datos (JPA):** una `Orden` tiene muchos `Paquete` (`@OneToMany`), y un paquete tiene muchos `Movimiento` (`@ManyToOne`). `Movimiento` y `RegistroAuditoria` son entidades `@Immutable`: solo se insertan y rechazan la edición y el borrado.
@@ -103,14 +104,16 @@ erDiagram
 | `web` | Controladores `@Controller` con la lógica de cada historia de usuario |
 | `dominio` | Reglas de negocio puras: máquina de estados, estados de la orden, política de contraseñas |
 | `seguridad` | `SecurityFilterChain` con permisos por rol y manejadores de inicio de sesión y acceso denegado |
+| `externo` | Cliente de la API externa **API Colombia** (`RestClient`): municipios y departamentos, guardados en memoria 24 h y con respaldo si la API no responde |
 | `config` | Datos iniciales (usuarios de prueba) y datos de demostración |
 
 ## 🧪 Pruebas
 
-**97 pruebas automáticas**, con nombres que remiten al criterio de aceptación que verifican (por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`):
+**104 pruebas automáticas**, con nombres que remiten al criterio de aceptación que verifican (por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`):
 
 - `ReglasMovimientoTest` y `ReglasOrdenTest`: la máquina de estados y las reglas de la orden, sin base de datos.
 - `FlujoPaqueteIntegracionTest`: el flujo completo (orden, paquete, bodega, traslado, entrega y cierre) con los controladores y JPA reales sobre H2 en memoria.
+- `ApiColombiaTest`: lectura de API Colombia con un servidor simulado, incluido el caso en que la API falla.
 - `SeguridadWebTest`: que cada rol solo pueda hacer lo que le corresponde, aunque escriba la URL a mano.
 
 ## 🚀 Cómo ejecutarlo

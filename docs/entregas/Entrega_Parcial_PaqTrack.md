@@ -28,7 +28,7 @@ La entrega incluye la aplicación publicada en internet, el código fuente públ
 | Código fuente (repositorio público) | https://github.com/Martinez-dev6/paqtrack |
 | Documento SDD del Sprint 1 | `docs/entregas/Sprint1_Historias_SDD.pdf` |
 | Documento SDD del Sprint 2 y ajustes de la revisión | `docs/entregas/Sprint2_Historias_SDD.pdf` |
-| Especificación vigente (v1.1) | `docs/specs/sprint2-spec.md` |
+| Especificación vigente (v1.2) | `docs/specs/sprint2-spec.md` |
 | Guía de despliegue | `docs/entregas/Guia_Despliegue_Render.pdf` |
 
 ## Usuarios de Prueba
@@ -51,7 +51,7 @@ La versión en línea trae tres órdenes de demostración en estados distintos (
 
 # Cumplimiento de lo Solicitado en la Revisión
 
-En la revisión del Sprint 2 el docente pidió cuatro ajustes técnicos y una página de aterrizaje. Todos quedaron aplicados y registrados en la especificación v1.1 (ADR-01 a ADR-04 y CR-002).
+En la revisión del Sprint 2 el docente pidió cuatro ajustes técnicos, una página de aterrizaje y el consumo de una API externa. Todos quedaron aplicados y registrados en la especificación v1.2 (ADR-01 a ADR-05, CR-002 y CR-003).
 
 | Solicitud del docente | Cómo quedó | Dónde verlo en el código |
 | --- | --- | --- |
@@ -60,6 +60,7 @@ En la revisión del Sprint 2 el docente pidió cuatro ajustes técnicos y una p�
 | Usar repositorios JPA | Entidades con `@Entity` y repositorios que extienden `JpaRepository`. Relaciones: una orden tiene muchos paquetes (`@OneToMany`) y un paquete tiene muchos movimientos (`@ManyToOne`). | `modelo/`, `repositorio/` |
 | No usar `@Service` | No existe la capa de servicios. Los controladores usan los repositorios directamente; las reglas puras están en `dominio/`. | `web/`, `dominio/` |
 | Página de aterrizaje | Página pública en la dirección principal, con el propósito, el recorrido del paquete, las funciones, los 9 roles y el botón «Iniciar sesión». | `InicioController`, `templates/aterrizaje.html` |
+| Consumir una API externa | Se consume la API pública **API Colombia** (api-colombia.com, sin registro ni llave). Al registrar una orden, la ciudad del destinatario se elige de los 1.123 municipios oficiales con su departamento; una ciudad fuera de la lista se rechaza y, si la API no responde, se permite escribirla. La consulta la hace el servidor con `RestClient`. | `externo/ApiColombia.java`, `OrdenController`, `templates/ordenes/nueva.html` |
 | Proyecto en línea y en GitHub | Publicado en Render y en un repositorio público con README de portafolio. | https://paqtrack.onrender.com |
 
 # Qué Incluye el Producto
@@ -68,9 +69,9 @@ En la revisión del Sprint 2 el docente pidió cuatro ajustes técnicos y una p�
 | --- | --- | --- |
 | Sprint 1 | HU-01 a HU-08 | Inicio y cierre de sesión con bloqueo por intentos fallidos, recuperación de contraseña, gestión de usuarios con 9 roles, menú por rol, registro y búsqueda de órdenes, registro de paquetes y ficha del paquete. |
 | Sprint 2 | HU-09 a HU-13 | Estado de la orden (ABIERTA → EN_PROCESO → CERRADA), bodegas, recepción, almacenamiento, traslado, despacho y entrega con máquina de estados, historial inmutable y rastreo por código. |
-| Ajustes | CR-002, ADR-01 a ADR-04 | Página de aterrizaje, PostgreSQL con JPA, sin capa de servicios y publicación en línea. |
+| Ajustes | CR-002, CR-003, ADR-01 a ADR-05 | Página de aterrizaje, ciudades desde la API externa API Colombia, PostgreSQL con JPA, sin capa de servicios y publicación en línea. |
 
-**Calidad.** 97 pruebas automáticas en verde. Incluyen la máquina de estados completa sin base de datos, el flujo de punta a punta con JPA real y los permisos de cada rol en el servidor.
+**Calidad.** 104 pruebas automáticas en verde. Incluyen la máquina de estados completa sin base de datos, el flujo de punta a punta con JPA real y los permisos de cada rol en el servidor.
 
 # Cómo Ejecutarlo en el Equipo
 
@@ -83,6 +84,8 @@ En la revisión del Sprint 2 el docente pidió cuatro ajustes técnicos y una p�
 # Referencias
 
 ::: {custom-style="Bibliography"}
+API Colombia. (s. f.). *API Colombia: API pública de información de Colombia* [Interfaz de programación de aplicaciones]. Recuperado el 3 de diciembre de 2026 de https://api-colombia.com
+
 Ley 1581 de 2012. Por la cual se dictan disposiciones generales para la protección de datos personales. 17 de octubre de 2012. *Diario Oficial* No. 48.587.
 
 Mavin, A., Wilkinson, P., Harwood, A. y Novak, M. (2009). Easy approach to requirements syntax (EARS). En *2009 17th IEEE International Requirements Engineering Conference* (pp. 317–322). IEEE. https://doi.org/10.1109/RE.2009.9
