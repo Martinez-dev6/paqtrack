@@ -2,6 +2,7 @@ package co.edu.uts.paqtrack.web;
 
 import co.edu.uts.paqtrack.dominio.ReglaNegocioException;
 import co.edu.uts.paqtrack.dominio.ReglasOrden;
+import co.edu.uts.paqtrack.externo.ApiColombia;
 import co.edu.uts.paqtrack.modelo.EstadoOrden;
 import co.edu.uts.paqtrack.modelo.EstadoPaquete;
 import co.edu.uts.paqtrack.modelo.Orden;
@@ -39,9 +40,12 @@ public class OrdenController {
     private final UsuarioRepository usuarios;
     private final ContadorRepository contadores;
     private final AuditoriaRepository auditoria;
+    private final ApiColombia apiColombia;
 
     public OrdenController(OrdenRepository ordenes, PaqueteRepository paquetes, UsuarioRepository usuarios,
-                           ContadorRepository contadores, AuditoriaRepository auditoria) {
+                           ContadorRepository contadores, AuditoriaRepository auditoria,
+                           ApiColombia apiColombia) {
+        this.apiColombia = apiColombia;
         this.ordenes = ordenes;
         this.paquetes = paquetes;
         this.usuarios = usuarios;
@@ -72,6 +76,7 @@ public class OrdenController {
     @GetMapping("/ordenes/nueva")
     public String formulario(Model modelo) {
         modelo.addAttribute("form", new OrdenForm());
+        modelo.addAttribute("ciudades", apiColombia.ciudades());
         return "ordenes/nueva";
     }
 
@@ -79,9 +84,11 @@ public class OrdenController {
     @PostMapping("/ordenes/nueva")
     @Transactional
     public String registrar(@Valid @ModelAttribute("form") OrdenForm form, BindingResult errores,
-                            RedirectAttributes redireccion) {
+                            Model modelo, RedirectAttributes redireccion) {
         Sesion.exigirRol(Rol.ADMINISTRADOR, Rol.ASESOR_SERVICIO, Rol.JEFE_OPERACIONES);
+        validarCiudad(form, errores);
         if (errores.hasErrors()) {
+            modelo.addAttribute("ciudades", apiColombia.ciudades());
             return "ordenes/nueva";
         }
         Usuario creador = usuarioActual();
@@ -136,6 +143,19 @@ public class OrdenController {
         auditoria.registrarActual("Cambiar estado de orden", objeto, "ÉXITO");
         redireccion.addFlashAttribute("ok", "La orden " + orden.getCodigo() + " quedó " + nuevo + ".");
         return "redirect:/ordenes/" + orden.getCodigo();
+    }
+
+    /**
+     * CR-003: REQ-PT-066. Con la lista de API Colombia cargada, la ciudad debe estar en ella y se guarda
+     * como aparece alli (BR-PT-52). Si la API no respondio, se acepta la ciudad escrita (REQ-PT-067).
+     */
+    private void validarCiudad(OrdenForm form, BindingResult errores) {
+        if (errores.hasFieldErrors("destinatarioCiudad") || apiColombia.ciudades().isEmpty()) {
+            return;
+        }
+        apiColombia.buscar(form.getDestinatarioCiudad()).ifPresentOrElse(form::setDestinatarioCiudad,
+                () -> errores.rejectValue("destinatarioCiudad", "ciudad",
+                        "Elige una ciudad de la lista oficial de Colombia"));
     }
 
     private Orden obtener(String codigo) {

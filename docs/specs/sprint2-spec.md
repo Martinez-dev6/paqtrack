@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | ID | SPEC-PT-S2 |
-| Versión | 1.1 (ajustes tras la Sprint Review: PostgreSQL, JPA, sin capa de servicios y página de aterrizaje) |
+| Versión | 1.2 (ajustes tras la Sprint Review: PostgreSQL, JPA, sin capa de servicios, página de aterrizaje y API externa API Colombia) |
 | Estado | Aprobada en la Puerta 1 (25 de noviembre de 2026) |
 | Autor | José Francisco Martínez Aguilar |
 | Fecha | 25 de noviembre de 2026 |
@@ -670,9 +670,63 @@ Scenario: AC-064.1 Panel protegido
   Then el sistema lo lleva a la pantalla de inicio de sesión
 ```
 
+## CR-003 · Ciudades de Colombia desde una API Externa
+
+**Historia.** Como asesor de servicio, quiero elegir la ciudad del destinatario de la lista oficial de municipios de Colombia, para que las órdenes no queden con ciudades mal escritas o inexistentes.
+
+Prioridad: Must · Hace: José Francisco · Valida: Julián Barney Jaimes Rincón (PO)
+
+**Decisión técnica**
+
+| ID | Decisión | Motivo | Consecuencia |
+| --- | --- | --- | --- |
+| ADR-05 | Se consume la API pública **API Colombia** (`https://api-colombia.com/api/v1`, recursos `City` y `Department`). | Indicación del PO: el proyecto debe consumir una API externa. API Colombia es gratuita, no pide registro ni llave y sus datos (1.123 municipios y 33 departamentos) sirven directamente al negocio de envíos. | La consulta la hace el servidor con `RestClient` de Spring desde el componente `ApiColombia` (paquete `externo`). PaqTrack sigue sin publicar API propia (ADR-04) y sin capa de servicios (ADR-03). |
+
+**Reglas de negocio**
+
+- BR-PT-52. La ciudad del destinatario se guarda con el formato «Ciudad (Departamento)», por ejemplo «Cúcuta (Norte de Santander)», porque hay municipios con el mismo nombre en departamentos distintos.
+- BR-PT-53. La lista se consulta a la API una sola vez y se guarda en memoria durante 24 horas; si la API falla, se vuelve a intentar a los 5 minutos.
+- BR-PT-54. Si la API Colombia no está disponible, registrar órdenes no se detiene: la ciudad se escribe a mano, como en el Sprint 1.
+
+**Requisitos EARS**
+
+| ID | Patrón | Requisito |
+| --- | --- | --- |
+| REQ-PT-065 | Evento | Cuando un usuario autorizado abre «Registrar orden», el sistema deberá ofrecer en el campo Ciudad del destinatario la lista de municipios de Colombia obtenida de API Colombia, con el formato «Ciudad (Departamento)» y en orden alfabético. |
+| REQ-PT-066 | No deseado | Si la ciudad enviada no está en la lista de API Colombia, entonces el sistema deberá rechazar la orden con el mensaje «Elige una ciudad de la lista oficial de Colombia» y no gastar un código de orden. |
+| REQ-PT-067 | No deseado | Si API Colombia no responde en 5 segundos o responde con error, entonces el sistema deberá permitir escribir la ciudad a mano y mostrar el aviso «No se pudo consultar API Colombia; escribe la ciudad». |
+| REQ-PT-068 | Ubicuo | El sistema deberá consultar API Colombia desde el servidor, sin exponer datos de órdenes ni de personas a la API externa. |
+
+**Criterios de aceptación**
+
+```gherkin
+Scenario: AC-065.1 Lista de ciudades en el formulario
+  Given un Asesor de servicio con sesión iniciada
+  And API Colombia responde con sus municipios y departamentos
+  When abre "Registrar orden"
+  Then el campo Ciudad sugiere "Cúcuta (Norte de Santander)"
+
+Scenario: AC-066.1 Ciudad fuera de la lista
+  Given la lista de API Colombia está cargada
+  When el Asesor registra una orden con la ciudad "Ciudad Inventada"
+  Then ve el mensaje "Elige una ciudad de la lista oficial de Colombia"
+  And la orden no se registra
+
+Scenario: AC-066.2 Ciudad escrita en minúsculas
+  Given la lista de API Colombia está cargada
+  When el Asesor registra una orden con la ciudad "cúcuta (norte de santander)"
+  Then la orden queda con la ciudad "Cúcuta (Norte de Santander)"
+
+Scenario: AC-067.1 API no disponible
+  Given API Colombia no responde
+  When el Asesor abre "Registrar orden"
+  Then ve el aviso "No se pudo consultar API Colombia; escribe la ciudad"
+  And puede registrar la orden con la ciudad "Cúcuta" escrita a mano
+```
+
 # Matriz de Trazabilidad del Sprint 2
 
-Las 5 historias y el cambio CR-002 quedan cubiertos por 35 requisitos EARS, 2 no funcionales y 47 escenarios. La columna Prueba indica las clases JUnit (cada método lleva el AC en su nombre, por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`) y lo que se verificó a mano en la aplicación con PostgreSQL. `FlujoPaqueteIntegracionTest` recorre el flujo completo con los controladores y los repositorios JPA reales sobre una base H2 en memoria. Resultado: 97 pruebas automatizadas, 0 fallas (incluye `DatosDemoTest`, que verifica que los datos de demostración del sitio en línea respetan la máquina de estados).
+Las 5 historias y los cambios CR-002 y CR-003 quedan cubiertos por 35 requisitos EARS, 2 no funcionales y 47 escenarios. La columna Prueba indica las clases JUnit (cada método lleva el AC en su nombre, por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`) y lo que se verificó a mano en la aplicación con PostgreSQL. `FlujoPaqueteIntegracionTest` recorre el flujo completo con los controladores y los repositorios JPA reales sobre una base H2 en memoria. Resultado: 97 pruebas automatizadas, 0 fallas (incluye `DatosDemoTest`, que verifica que los datos de demostración del sitio en línea respetan la máquina de estados).
 
 | HU | Requisitos | Criterios de aceptación | Prueba |
 | --- | --- | --- | --- |
@@ -682,4 +736,5 @@ Las 5 historias y el cambio CR-002 quedan cubiertos por 35 requisitos EARS, 2 no
 | HU-12 | REQ-PT-044 a REQ-PT-055 | AC-044.1, AC-045.1, AC-045.2, AC-046.1, AC-047.1, AC-048.1, AC-049.1, AC-050.1, AC-051.1, AC-052.1, AC-053.1, AC-054.1, AC-054.2, AC-055.1 | `ReglasMovimientoTest`, `FlujoPaqueteIntegracionTest` (flujo completo, AC-050.1, AC-053.1, AC-054.1, AC-054.2, AC-055.1), `SeguridadWebTest` (AC-052.1) |
 | HU-13 | REQ-PT-056 a REQ-PT-060 | AC-056.1, AC-057.1, AC-058.1, AC-059.1, AC-059.2, AC-060.1 | `FlujoPaqueteIntegracionTest` (AC-056.1, AC-057.1, AC-058.1, AC-059.1), `SeguridadWebTest` (AC-058.1, AC-059.2); manual: AC-060.1 |
 | CR-002 | REQ-PT-062 a REQ-PT-064 | AC-062.1, AC-063.1, AC-064.1 | `FlujoPaqueteIntegracionTest.cr002_...`, `SeguridadWebTest.cr002_...`; manual: AC-063.1 |
+| CR-003 | REQ-PT-065 a REQ-PT-068 | AC-065.1, AC-066.1, AC-066.2, AC-067.1 | `ApiColombiaTest` (API simulada, error y caída), `FlujoPaqueteIntegracionTest.cr003_...`; manual: AC-065.1 contra la API real |
 | Transversal | REQ-PT-061, NFR-PT-003, NFR-PT-004 | AC-061.1, AC-NFR-003.1, AC-NFR-004.1 | `FlujoPaqueteIntegracionTest.ac050_1` (AC-061.1); `ReglasMovimientoTest` y `ReglasOrdenTest` corren sin base de datos (AC-NFR-004.1); manual: AC-NFR-003.1 |

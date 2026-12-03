@@ -61,6 +61,7 @@ class SeguridadWebTest {
     @MockitoBean private MovimientoRepository movimientos;
     @MockitoBean private BodegaRepository bodegas;
     @MockitoBean private ContadorRepository contadores;
+    @MockitoBean private co.edu.uts.paqtrack.externo.ApiColombia apiColombia;
 
     @Test
     @WithMockUser(username = "asesor1@paqtrack.test", roles = "ASESOR_SERVICIO")

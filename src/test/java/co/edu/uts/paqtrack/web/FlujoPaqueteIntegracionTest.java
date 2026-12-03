@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import co.edu.uts.paqtrack.externo.ApiColombia;
 import co.edu.uts.paqtrack.modelo.Bodega;
 import co.edu.uts.paqtrack.modelo.EstadoOrden;
 import co.edu.uts.paqtrack.modelo.EstadoPaquete;
@@ -24,10 +25,12 @@ import co.edu.uts.paqtrack.repositorio.OrdenRepository;
 import co.edu.uts.paqtrack.repositorio.PaqueteRepository;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -52,6 +55,8 @@ class FlujoPaqueteIntegracionTest {
     @Autowired private MovimientoRepository movimientos;
     @Autowired private BodegaRepository bodegas;
     @Autowired private AuditoriaRepository auditoria;
+    /** CR-003: sin configurar devuelve lista vacia, que es el caso de API Colombia caida (REQ-PT-067). */
+    @MockitoBean private ApiColombia apiColombia;
 
     /** Crea una orden con un paquete FRAGIL como el Asesor y devuelve el codigo del paquete. */
     private String crearOrdenConPaquete() throws Exception {
@@ -218,5 +223,56 @@ class FlujoPaqueteIntegracionTest {
                 .andExpect(status().is3xxRedirection());
         mvc.perform(get("/paquetes/" + pq).with(MENSAJERO)).andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Paquete frágil: manipular con cuidado")));
+    }
+    // ----- CR-003: ciudades de Colombia desde API Colombia -----
+
+    private static final List<String> CIUDADES = List.of("Bucaramanga (Santander)", "Cúcuta (Norte de Santander)");
+
+    private void apiConCiudades() {
+        org.mockito.Mockito.when(apiColombia.ciudades()).thenReturn(CIUDADES);
+        org.mockito.Mockito.when(apiColombia.buscar(org.mockito.ArgumentMatchers.anyString())).thenAnswer(i ->
+                CIUDADES.stream().filter(c -> c.equalsIgnoreCase(i.getArgument(0, String.class).trim())).findFirst());
+    }
+
+    private MockHttpServletRequestBuilder ordenHacia(String ciudad) {
+        return post("/ordenes/nueva").with(ASESOR).with(csrf())
+                .param("remitenteNombre", "Pedro Páez").param("remitenteTelefono", "3001234567")
+                .param("destinatarioNombre", "Marta Rincón").param("destinatarioTelefono", "3109876543")
+                .param("destinatarioDireccion", "Calle 10 # 20-30").param("destinatarioCiudad", ciudad);
+    }
+
+    @Test
+    void cr003_ac065_1_elFormularioSugiereLasCiudadesDeLaApi() throws Exception {
+        apiConCiudades();
+        mvc.perform(get("/ordenes/nueva").with(ASESOR)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("list=\"ciudades-colombia\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<option value=\"Cúcuta (Norte de Santander)\">")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("API Colombia")));
+    }
+
+    @Test
+    void cr003_ac066_1_ciudadFueraDeLaListaSeRechaza() throws Exception {
+        apiConCiudades();
+        long antes = ordenes.count();
+        mvc.perform(ordenHacia("Ciudad Inventada")).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Elige una ciudad de la lista oficial de Colombia")));
+        assertThat(ordenes.count()).isEqualTo(antes);
+    }
+
+    @Test
+    void cr003_ac066_2_laCiudadSeGuardaComoEnLaLista() throws Exception {
+        apiConCiudades();
+        mvc.perform(ordenHacia("cúcuta (norte de santander)")).andExpect(status().is3xxRedirection());
+        assertThat(ordenes.findAllByOrderByCreadoEnDesc().get(0).getDestinatarioCiudad())
+                .isEqualTo("Cúcuta (Norte de Santander)");
+    }
+
+    @Test
+    void cr003_ac067_1_sinApiSeEscribeLaCiudadAMano() throws Exception {
+        mvc.perform(get("/ordenes/nueva").with(ASESOR)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("No se pudo consultar API Colombia; escribe la ciudad")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("list=\"ciudades-colombia\""))));
+        mvc.perform(ordenHacia("Cúcuta")).andExpect(status().is3xxRedirection());
+        assertThat(ordenes.findAllByOrderByCreadoEnDesc().get(0).getDestinatarioCiudad()).isEqualTo("Cúcuta");
     }
 }

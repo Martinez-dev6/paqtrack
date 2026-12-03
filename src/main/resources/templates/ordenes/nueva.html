@@ -40,8 +40,22 @@
             </div>
             <div class="col-md-4">
                 <label for="destinatarioCiudad" class="form-label">Ciudad</label>
-                <input type="text" th:field="*{destinatarioCiudad}" class="form-control" th:errorclass="is-invalid" maxlength="60">
+                <input type="text" th:field="*{destinatarioCiudad}" class="form-control" th:errorclass="is-invalid"
+                       maxlength="60" autocomplete="off" th:attr="list=${#lists.isEmpty(ciudades)} ? null : 'ciudades-colombia'"
+                       th:placeholder="${#lists.isEmpty(ciudades)} ? '' : 'Escribe y elige de la lista'">
                 <div class="invalid-feedback" th:errors="*{destinatarioCiudad}">Error</div>
+                <datalist id="ciudades-colombia" th:unless="${#lists.isEmpty(ciudades)}">
+                    <option th:each="c : ${ciudades}" th:value="${c}"></option>
+                </datalist>
+            </div>
+            <div class="col-12 mt-1">
+                <p class="small mb-0" th:if="${#lists.isEmpty(ciudades)}">
+                    <span class="text-warning-emphasis">No se pudo consultar API Colombia; escribe la ciudad.</span>
+                </p>
+                <p class="small text-muted mb-0" th:unless="${#lists.isEmpty(ciudades)}">
+                    <span th:text="${#lists.size(ciudades)}">1123</span> municipios de la lista oficial, consultados
+                    en línea a <a href="https://api-colombia.com" target="_blank" rel="noopener">API Colombia</a>.
+                </p>
             </div>
         </div>
 
