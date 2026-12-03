@@ -1,71 +1,144 @@
-# PaqTrack
+# 📦 PaqTrack · Trazabilidad de envíos y paquetes
 
-Prototipo web para la trazabilidad de envíos y paquetes de una empresa de mensajería. Incluye el Sprint 1 (acceso por rol, usuarios, órdenes y paquetes), el Sprint 2 (estado de la orden, bodegas, movimientos con máquina de estados e historial) y los ajustes pedidos en la revisión del Sprint 2.
+> **Que ningún paquete pierda su rastro.** PaqTrack registra cada paquete en el mostrador, lo ubica en bodega, controla cada traslado y lo entrega con su historial completo. Cada persona solo puede hacer lo que su rol autoriza.
 
-**Tecnología:** Java 21, Spring Boot 3.5, Spring Security, **Spring Data JPA**, **PostgreSQL**, Thymeleaf y Bootstrap 5.
+![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?logo=springboot&logoColor=white)
+![Spring Data JPA](https://img.shields.io/badge/Spring%20Data-JPA-6DB33F?logo=spring&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql&logoColor=white)
+![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3-005F0F?logo=thymeleaf&logoColor=white)
+![Pruebas](https://img.shields.io/badge/pruebas-97%20en%20verde-brightgreen)
+![Render](https://img.shields.io/badge/demo-Render-46E3B7?logo=render&logoColor=white)
 
-**Arquitectura (ajustes del PO):** páginas web con `@Controller` y Thymeleaf (sin API REST), y repositorios `JpaRepository` usados directamente por los controladores (sin capa `@Service`).
+## 🌐 Demo en vivo
 
-**Documentos:** especificación en [docs/specs/sprint2-spec.md](docs/specs/sprint2-spec.md); entregas en Word y PDF en [docs/entregas/](docs/entregas/); guía para publicar en línea en [docs/entregas/Guia_Despliegue_Render.md](docs/entregas/Guia_Despliegue_Render.md).
+**👉 [paqtrack.onrender.com](https://paqtrack.onrender.com)**
 
-## Cómo probarlo en Spring Tools for Eclipse (STS)
+Entra con cualquiera de estos usuarios (contraseña **`Envio#2026`**). Los datos son ficticios.
 
-1. Verifica que **PostgreSQL** esté en ejecución: Servicios de Windows → `postgresql-x64-18` → En ejecución. La base `paqtrack` ya existe; si no, créala en pgAdmin.
-2. Si tu contraseña de PostgreSQL no es `admin`, cámbiala en `src/main/resources/application.properties`, en la línea `spring.datasource.password=${DB_PASSWORD:admin}`.
-3. En STS: clic derecho sobre el proyecto → **Maven → Update Project…** → marca *Force Update* → **OK**. Así descarga JPA y el driver de PostgreSQL.
-4. Clic derecho sobre el proyecto → **Run As → Spring Boot App**. En la consola aparece `Started PaqTrackApplication` y Hibernate crea las tablas.
-5. Abre http://localhost:8080: verás la **página de aterrizaje**. Pulsa **Iniciar sesión**.
-6. Pruebas: clic derecho → **Run As → JUnit Test**. Deben pasar las 94. No necesitan PostgreSQL encendido, porque usan una base H2 en memoria.
-
-La primera vez se crean los 9 usuarios de prueba y 2 bodegas de ejemplo (BOD-001 Bodega Central, Bucaramanga; BOD-002 Bodega Norte, Cúcuta).
-
-## Usuarios de prueba
-
-Todos usan la contraseña **`Envio#2026`**. Los datos son ficticios (Ley 1581 de 2012).
-
-| Rol | Correo |
-| --- | --- |
-| Administrador | admin@paqtrack.test |
-| Asesor de servicio | asesor1@paqtrack.test |
-| Jefe de operaciones | jefe1@paqtrack.test |
-| Recepcionista | recepcion1@paqtrack.test |
-| Operador de bodega | bodega1@paqtrack.test |
-| Coordinador de rutas | rutas1@paqtrack.test |
-| Mensajero | mensajero1@paqtrack.test |
-| Auditor | auditor1@paqtrack.test |
-| Consultor | consultor1@paqtrack.test |
-
-## Cómo está organizado el código (`src/main/java/co/edu/uts/paqtrack`)
-
-| Paquete | Qué contiene |
-| --- | --- |
-| `modelo` | Entidades JPA (`@Entity`): Usuario, Orden, Paquete, Bodega, Movimiento, RegistroAuditoria, TokenContrasena, Contador, y los enum de roles y estados. Una orden tiene muchos paquetes (`@OneToMany`) y un paquete tiene muchos movimientos (`@ManyToOne`). |
-| `repositorio` | Interfaces que extienden `JpaRepository`. Spring Data genera las consultas a partir del nombre del método, por ejemplo `findByOrden_CodigoOrderByCodigoAsc`. |
-| `web` | Controladores `@Controller` con la lógica de cada historia; usan los repositorios directamente. |
-| `dominio` | Reglas de negocio puras, sin Spring ni base de datos: `ReglasMovimiento` (máquina de estados), `ReglasOrden` y `PoliticaContrasena`. |
-| `seguridad` | `SeguridadConfig` (qué rol entra a cada URL) y los manejadores de inicio de sesión y de acceso denegado. |
-| `util` | `Sesion` (usuario y rol actuales), `Fechas`, `Correos` y `CorreoSimulado`. |
-| `config` | `DatosIniciales`: usuarios y bodegas de prueba. |
-
-## Qué historia cubre cada parte
-
-| HU | Qué hace | Dónde está |
+| Rol | Usuario | Qué puede hacer |
 | --- | --- | --- |
-| CR-002 | Página de aterrizaje pública | `InicioController`, `aterrizaje.html` |
-| HU-01 a HU-04 | Sesión, bloqueo, recuperación, usuarios y menú por rol | `seguridad/`, `UsuarioController`, `RecuperacionController`, `fragmentos.html` |
-| HU-05 y HU-06 | Registrar y buscar órdenes ORD-AAAA-NNNN | `OrdenController` |
-| HU-07 y HU-08 | Registrar paquetes {orden}-PQ-NNN y ver su ficha | `PaqueteController` |
-| HU-09 | Estado de la orden ABIERTA → EN_PROCESO → CERRADA | `dominio/ReglasOrden`, `OrdenController.cambiarEstado` |
-| HU-10 | Bodegas BOD-NNN: registrar, desactivar y reactivar (no se borran) | `BodegaController` |
-| HU-11 y HU-12 | Recepción, almacenamiento, traslado, despacho y entrega | `dominio/ReglasMovimiento`, `MovimientoController` |
-| HU-13 | Historial que no se edita ni se borra, y rastreo por código | `Movimiento` (`@Immutable`), `paquetes/ficha.html` |
+| Administrador | `admin@paqtrack.test` | Gestiona usuarios, órdenes y bodegas |
+| Asesor de servicio | `asesor1@paqtrack.test` | Crea órdenes y registra paquetes |
+| Jefe de operaciones | `jefe1@paqtrack.test` | Cambia el estado de las órdenes |
+| Operador de bodega | `bodega1@paqtrack.test` | Recibe, almacena, traslada y despacha |
+| Mensajero | `mensajero1@paqtrack.test` | Registra la entrega |
+| Auditor | `auditor1@paqtrack.test` | Consulta todo, sin modificar |
 
-## Publicarlo en línea (Sprint 3)
+> El plan gratuito de Render se duerme tras unos minutos sin visitas: la primera carga puede tardar cerca de un minuto.
 
-El proyecto trae `Dockerfile` y `render.yaml` para publicarlo en Render con PostgreSQL. Sigue la [guía paso a paso](docs/entregas/Guia_Despliegue_Render.md).
+## 📸 Capturas
 
-## Notas
+| Página de aterrizaje | Ficha del paquete con su historial |
+| --- | --- |
+| ![Página de aterrizaje](docs/capturas/aterrizaje.png) | ![Ficha del paquete](docs/capturas/ficha-paquete.jpg) |
+| **Órdenes de envío** | **Bodegas** |
+| ![Órdenes](docs/capturas/ordenes.jpg) | ![Bodegas](docs/capturas/bodegas.jpg) |
 
-- **Correo simulado:** los correos se escriben en la consola con la etiqueta `[CORREO SIMULADO]`.
-- **Fechas:** se guardan en UTC y se muestran en hora de Bogotá.
-- **Concurrencia:** al registrar un movimiento se bloquea la fila del paquete y se compara su versión (`@Version`); si dos usuarios lo mueven a la vez, solo se acepta el primero.
+## ✨ Funcionalidades
+
+- **Órdenes de envío** con remitente y destinatario, código `ORD-AAAA-NNNN` y estados `ABIERTA → EN_PROCESO → CERRADA`. Una orden no se cierra mientras tenga paquetes sin entregar.
+- **Paquetes** con código `{orden}-PQ-NNN`, tipo (sobre, caja o frágil), peso y valor declarado.
+- **Bodegas y puntos de atención** por ciudad: se desactivan pero nunca se borran, y no se cierran con paquetes adentro.
+- **Movimientos controlados** por una máquina de estados: recepción, almacenamiento, traslado, despacho y entrega. Cualquier movimiento incoherente se rechaza.
+- **Historial inmutable y rastreo** por código: quién movió el paquete, desde dónde, hacia dónde y cuándo.
+- **9 roles** con menú propio. La seguridad se valida en el servidor, no solo ocultando botones.
+- **Auditoría** de cada acción, aceptada o rechazada. Bloqueo tras 5 intentos fallidos y recuperación de contraseña con enlace de un solo uso.
+- **Control de concurrencia:** si dos operadores mueven el mismo paquete a la vez, solo se acepta el primero.
+
+## 🔄 Máquina de estados del paquete
+
+```mermaid
+stateDiagram-v2
+    [*] --> REGISTRADO: Registro en mostrador
+    REGISTRADO --> EN_BODEGA: Recepción (Operador)
+    EN_BODEGA --> EN_BODEGA: Almacenamiento (Operador)
+    EN_BODEGA --> EN_TRASLADO: Traslado a otra bodega (Operador)
+    EN_TRASLADO --> EN_BODEGA: Recepción en destino (Operador)
+    EN_BODEGA --> EN_RUTA: Despacho (Operador)
+    EN_RUTA --> ENTREGADO: Entrega (Mensajero)
+    ENTREGADO --> [*]
+```
+
+La tabla vive en una clase de dominio pura, [`ReglasMovimiento`](src/main/java/co/edu/uts/paqtrack/dominio/ReglasMovimiento.java), sin Spring ni base de datos, y se prueba con JUnit fila por fila:
+
+```java
+public static final List<Fila> TABLA = List.of(
+        new Fila(REGISTRADO, RECEPCION, OPERADOR_BODEGA, EN_BODEGA),
+        new Fila(EN_BODEGA, ALMACENAMIENTO, OPERADOR_BODEGA, EN_BODEGA),
+        new Fila(EN_BODEGA, TRASLADO, OPERADOR_BODEGA, EN_TRASLADO),
+        new Fila(EN_TRASLADO, RECEPCION, OPERADOR_BODEGA, EN_BODEGA),
+        new Fila(EN_BODEGA, DESPACHO, OPERADOR_BODEGA, EN_RUTA),
+        new Fila(EN_RUTA, ENTREGA, MENSAJERO, ENTREGADO));
+```
+
+## 🏗️ Arquitectura
+
+Aplicación web con **Spring MVC y Thymeleaf** (páginas generadas en el servidor, sin API REST). Los controladores usan directamente los **repositorios de Spring Data JPA**; las reglas de negocio están en clases de dominio puras.
+
+```mermaid
+flowchart LR
+    U[Navegador] -->|HTTP| SEC[Spring Security<br/>permisos por rol]
+    SEC --> C[Controladores<br/>@Controller]
+    C --> V[Vistas Thymeleaf]
+    C --> D[Reglas de dominio<br/>ReglasMovimiento, ReglasOrden]
+    C --> R[Repositorios<br/>JpaRepository]
+    R --> DB[(PostgreSQL)]
+```
+
+**Modelo de datos (JPA):** una `Orden` tiene muchos `Paquete` (`@OneToMany`), y un paquete tiene muchos `Movimiento` (`@ManyToOne`). `Movimiento` y `RegistroAuditoria` son entidades `@Immutable`: solo se insertan y rechazan la edición y el borrado.
+
+```mermaid
+erDiagram
+    ORDENES ||--o{ PAQUETES : contiene
+    PAQUETES ||--o{ MOVIMIENTOS : "historial de"
+    BODEGAS ||--o{ PAQUETES : "ubica (por código)"
+    USUARIOS ||--o{ MOVIMIENTOS : registra
+```
+
+| Paquete | Contenido |
+| --- | --- |
+| `modelo` | Entidades JPA (`@Entity`) y enums de roles y estados |
+| `repositorio` | Interfaces `JpaRepository` con consultas derivadas del nombre del método |
+| `web` | Controladores `@Controller` con la lógica de cada historia de usuario |
+| `dominio` | Reglas de negocio puras: máquina de estados, estados de la orden, política de contraseñas |
+| `seguridad` | `SecurityFilterChain` con permisos por rol y manejadores de inicio de sesión y acceso denegado |
+| `config` | Datos iniciales (usuarios de prueba) y datos de demostración |
+
+## 🧪 Pruebas
+
+**97 pruebas automáticas**, con nombres que remiten al criterio de aceptación que verifican (por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`):
+
+- `ReglasMovimientoTest` y `ReglasOrdenTest`: la máquina de estados y las reglas de la orden, sin base de datos.
+- `FlujoPaqueteIntegracionTest`: el flujo completo (orden, paquete, bodega, traslado, entrega y cierre) con los controladores y JPA reales sobre H2 en memoria.
+- `SeguridadWebTest`: que cada rol solo pueda hacer lo que le corresponde, aunque escriba la URL a mano.
+
+## 🚀 Cómo ejecutarlo
+
+**Requisitos:** Java 21, Maven y PostgreSQL.
+
+1. Crea la base de datos `paqtrack` en PostgreSQL.
+2. Configura la conexión con variables de entorno (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) o en `src/main/resources/application.properties`.
+3. Ejecuta:
+
+```bash
+mvn spring-boot:run
+```
+
+4. Abre http://localhost:8080. Las tablas las crea Hibernate y los 9 usuarios de prueba se cargan solos.
+
+Pruebas: `mvn test` (no necesitan PostgreSQL). Con Docker: `docker compose up --build`.
+
+**Despliegue:** el archivo [`render.yaml`](render.yaml) crea en Render la base PostgreSQL y el servicio web con un solo Blueprint.
+
+## 📋 Metodología
+
+Proyecto desarrollado con **Scrum** y **Desarrollo Dirigido por Especificaciones (SDD)**: cada historia se especifica primero con requisitos en notación **EARS** y criterios **Given/When/Then**, y luego se implementa y se prueba. La especificación y los documentos de cada sprint están en [`docs/`](docs/).
+
+## 👤 Autor
+
+**José Francisco Martínez Aguilar** · Tecnología en Sistemas Informáticos, Universitaria Tecnológica de Santander (UTS)
+
+GitHub: [@Martinez-dev6](https://github.com/Martinez-dev6)
+
+> Proyecto académico. Todos los datos son ficticios, conforme a la Ley 1581 de 2012 de protección de datos personales.
