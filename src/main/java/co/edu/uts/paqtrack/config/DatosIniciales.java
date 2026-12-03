@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  * entorno de pruebas (Ley 1581 de 2012: no se usan datos reales).
  */
 @Component
+@org.springframework.core.annotation.Order(1)
 public class DatosIniciales implements CommandLineRunner {
 
     public static final String CONTRASENA_PRUEBAS = "Envio#2026";

@@ -36,6 +36,9 @@ services:
       # Muestra la franja "Entorno de pruebas" y crea los usuarios de prueba la primera vez.
       - key: ENTORNO_PRUEBAS
         value: "true"
+      # Carga 3 ordenes de demostracion con paquetes e historial la primera vez (solo en linea).
+      - key: DATOS_DEMO
+        value: "true"
       # Cambiala por la direccion que te asigne Render (por ejemplo https://paqtrack-xxxx.onrender.com).
       - key: URL_BASE
         value: https://paqtrack.onrender.com
