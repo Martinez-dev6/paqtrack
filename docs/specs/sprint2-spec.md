@@ -672,7 +672,7 @@ Scenario: AC-064.1 Panel protegido
 
 # Matriz de Trazabilidad del Sprint 2
 
-Las 5 historias y el cambio CR-002 quedan cubiertos por 35 requisitos EARS, 2 no funcionales y 47 escenarios. La columna Prueba indica las clases JUnit (cada método lleva el AC en su nombre, por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`) y lo que se verificó a mano en la aplicación con PostgreSQL. `FlujoPaqueteIntegracionTest` recorre el flujo completo con los controladores y los repositorios JPA reales sobre una base H2 en memoria. Resultado: 94 pruebas automatizadas, 0 fallas.
+Las 5 historias y el cambio CR-002 quedan cubiertos por 35 requisitos EARS, 2 no funcionales y 47 escenarios. La columna Prueba indica las clases JUnit (cada método lleva el AC en su nombre, por ejemplo `ac050_1_movimientosIncompatiblesSeRechazan`) y lo que se verificó a mano en la aplicación con PostgreSQL. `FlujoPaqueteIntegracionTest` recorre el flujo completo con los controladores y los repositorios JPA reales sobre una base H2 en memoria. Resultado: 97 pruebas automatizadas, 0 fallas (incluye `DatosDemoTest`, que verifica que los datos de demostración del sitio en línea respetan la máquina de estados).
 
 | HU | Requisitos | Criterios de aceptación | Prueba |
 | --- | --- | --- | --- |

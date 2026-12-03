@@ -52,7 +52,7 @@ try {
             $tbl.Rows.Item(1).HeadingFormat = -1
             # Solo las tablas cortas (poco texto) van enteras; las altas empiezan bajo su titulo y
             # continuan en la pagina siguiente con el encabezado repetido.
-            if ($filas -le 12 -and $tbl.Range.Text.Length -lt 1300) {
+            if ($filas -le 12 -and $tbl.Range.Text.Length -lt 900) {
                 for ($i = 1; $i -lt $filas; $i++) {
                     $tbl.Rows.Item($i).Range.ParagraphFormat.KeepWithNext = -1
                 }
