@@ -4,3 +4,8 @@ target/
 .vscode/
 .DS_Store
 .claude/
+
+# Material de clase y archivos internos (no se publican)
+docs/contexto/
+CLAUDE.md
+PROMPT_PARA_CLAUDE_CODE.md
